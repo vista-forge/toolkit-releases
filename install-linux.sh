@@ -174,6 +174,14 @@ for prog in m v; do
 	esac
 done
 
+# The YottaDB route runs its VistA in Docker; with 0.1.8, Docker installed
+# and stopped also makes every command on an IRIS VistA refuse.
+if ! command -v docker >/dev/null 2>&1; then
+	say "Docker is not installed: a VistA on IRIS needs none, and the YottaDB route runs its VistA in Docker."
+elif ! docker info </dev/null >/dev/null 2>&1; then
+	say "Docker is installed but not running. Start it before using m and v: the YottaDB route needs it, and with 0.1.8 so does a VistA on IRIS."
+fi
+
 say ""
 say "The vista-forge toolkit $release is installed."
 if [ $on_path = 1 ]; then

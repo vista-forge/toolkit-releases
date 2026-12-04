@@ -116,7 +116,8 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 
 Running a script again with a newer release puts it beside the earlier one
 and points `current` at it; the script never removes a folder. A release
-already installed is left as it is.
+already installed is left as it is. Each script also says when Docker is
+not installed, or is installed and not running.
 
 ## What you need
 
