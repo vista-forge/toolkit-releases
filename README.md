@@ -14,47 +14,109 @@ download:
   Language Tools and VistA Compass;
 - `AGENTS.md`, a page written for an AI assistant working with you.
 
-## Download
+## Install
 
 Each release on the [Releases page](https://github.com/vista-forge/toolkit-releases/releases)
 has one archive per platform and a `SHA256SUMS` file. From 0.1.8 there are
 two platforms: Linux on Intel or AMD (`linux_amd64`), and a Mac with Apple
 Silicon (`darwin_arm64`). Releases 0.1.4 and earlier are for Linux alone.
 
-Download the newest release's archive for your platform and `SHA256SUMS`
-into a new folder, then check and unpack it there (on a Mac, write
-`darwin_arm64` for `linux_amd64`):
+Each platform has a one-line install and the same steps by hand. Both put
+the toolkit in `~/vista-forge-toolkit/<version>`, point
+`~/vista-forge-toolkit/current` at it, and put `current` on your `PATH`.
+Then open a new terminal, run `m --version` and `v --version`, and read
+`~/vista-forge-toolkit/current/README.md`, which says what you need
+besides the download, how to install the two VS Code extensions, and where
+to start.
+
+### Linux (Intel or AMD)
 
 ```
-sha256sum -c --ignore-missing SHA256SUMS
-tar xzf vista-forge-toolkit_*_linux_amd64.tar.gz
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
 ```
 
-With the GitHub CLI, this fetches both files:
+On a machine with `wget` and no `curl`:
 
 ```
-gh release download --repo vista-forge/toolkit-releases --pattern '*_linux_amd64.tar.gz' --pattern SHA256SUMS
+wget -qO- https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
 ```
 
-**On a Mac, download with `curl` or the GitHub CLI, not a web browser.**
-The programs are not signed by Apple: macOS marks a file a browser
-downloads, `tar` passes the mark to every file it unpacks, and macOS then
-stops each program as it starts. With `curl`, setting `V` to the newest
-release's version:
+The script, [`install-linux.sh`](install-linux.sh), downloads the newest
+release's Linux archive and `SHA256SUMS`, checks the archive against its
+checksum, unpacks it, and adds a line to `~/.bashrc` that puts the toolkit
+on your `PATH` (`~/.zshrc` if your shell is zsh; with another shell it
+prints the line to add).
+
+By hand, setting `V` to the newest release's version:
 
 ```
 V=0.1.8
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
-curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
+mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
+curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
 curl -fLO $U/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
+mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
+rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
+echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.bashrc
 ```
 
-The unpacked folder's `README.md` says how to remove the mark from an
-archive that came through a browser. The Mac archive was tested on macOS 26,
-which has `sha256sum`.
+### Mac (Apple Silicon)
 
-Put the unpacked folder on your `PATH` and read its `README.md`, which
-also says how to install the two VS Code extensions.
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
+```
+
+The script, [`install-mac.sh`](install-mac.sh), downloads the newest
+release's Mac archive and `SHA256SUMS`, checks the archive against its
+checksum, unpacks it, and adds a line to `~/.zshrc` that puts the toolkit
+on your `PATH` (`~/.bash_profile` if your shell is bash; with another
+shell it prints the line to add).
+
+By hand, setting `V` to the newest release's version:
+
+```
+V=0.1.8
+U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
+mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
+curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
+curl -fLO $U/SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS
+tar xzf vista-forge-toolkit_${V}_darwin_arm64.tar.gz
+mv vista-forge-toolkit-$V-darwin-arm64 $V && ln -sfn $V current
+rm vista-forge-toolkit_${V}_darwin_arm64.tar.gz SHA256SUMS
+echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.zshrc
+```
+
+**On a Mac, download with `curl`, as both of these do, not in a web
+browser.** The programs are not signed by Apple: macOS marks a file a
+browser downloads, `tar` copies the mark onto every file it unpacks, and
+macOS then stops each program as it starts, with no message but the
+shell's `killed`. If the archive came through a browser, install it with
+the script's `--from` option, below, which removes the mark, or run
+`xattr -dr com.apple.quarantine .` once inside the unpacked folder.
+
+### The scripts' options
+
+Both scripts take the same options, after `sh -s --` (on a Mac, write
+`install-mac.sh`):
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.8
+```
+
+- `--version V`: install release `V` instead of the newest.
+- `--dir DIR`: install under `DIR` instead of `~/vista-forge-toolkit`.
+- `--no-modify-path`: leave your shell's start-up files alone, and print
+  the line that puts the toolkit on your `PATH`.
+- `--from DIR`: install from a folder holding a release's archive for your
+  platform and its `SHA256SUMS`, already downloaded, instead of
+  downloading them.
+
+Running a script again with a newer release puts it beside the earlier one
+and points `current` at it; the script never removes a folder. A release
+already installed is left as it is.
 
 ## What you need
 

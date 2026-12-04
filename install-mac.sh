@@ -1,0 +1,181 @@
+#!/bin/sh
+# Installs the vista-forge toolkit on a Mac with Apple Silicon (arm64):
+#
+#   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
+#
+# It downloads the newest release's Mac archive and SHA256SUMS, checks the
+# archive against its checksum, unpacks it into ~/vista-forge-toolkit/<version>,
+# points ~/vista-forge-toolkit/current at that folder, and puts `current` on
+# your PATH in your shell's start-up file. `sh -s -- --help` lists the options.
+# Linux has its own script, install-linux.sh. Downloading with curl, as here,
+# leaves no quarantine mark, so macOS runs the programs, which Apple has not
+# signed; the mark is also cleared from a folder given with --from.
+set -eu
+
+REPO=https://github.com/vista-forge/toolkit-releases
+PLATFORM=darwin_arm64
+ME=install-mac.sh
+
+usage() {
+	cat <<'EOF'
+Installs the vista-forge toolkit on a Mac with Apple Silicon.
+
+Options (after `| sh -s --` when the script is piped):
+  --version V        install release V, such as 0.1.8, instead of the newest
+  --dir DIR          install under DIR instead of ~/vista-forge-toolkit
+  --no-modify-path   leave your shell's start-up files alone and print the
+                     line that puts the toolkit on your PATH
+  --from DIR         install from DIR, a folder holding a release's Mac
+                     archive and its SHA256SUMS, instead of downloading
+  --help             print this and stop
+EOF
+}
+
+say() { printf '%s\n' "$*"; }
+die() {
+	printf '%s: %s\n' "$ME" "$*" >&2
+	exit 1
+}
+
+version='' dir=$HOME/vista-forge-toolkit modify_path=1 from=''
+while [ $# -gt 0 ]; do
+	case $1 in
+	--version)
+		[ $# -ge 2 ] || die "--version needs a release, such as 0.1.8"
+		version=${2#v}
+		shift 2
+		;;
+	--dir)
+		[ $# -ge 2 ] || die "--dir needs a folder"
+		dir=$2
+		shift 2
+		;;
+	--from)
+		[ $# -ge 2 ] || die "--from needs a folder"
+		from=$2
+		shift 2
+		;;
+	--no-modify-path)
+		modify_path=0
+		shift
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*) die "unknown option $1; --help lists the options" ;;
+	esac
+done
+[ -z "$version" ] || [ -z "$from" ] || die "give --version or --from, not both"
+
+case $(uname -s) in
+Darwin) ;;
+Linux) die "this is Linux: install with install-linux.sh instead" ;;
+*) die "the toolkit is built for Linux and the Mac; this is $(uname -s)" ;;
+esac
+# A shell running under Rosetta answers x86_64 on Apple Silicon too.
+[ "$(uname -m)" = arm64 ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] ||
+	die "the Mac toolkit is built for Apple Silicon (arm64); this Mac has an Intel processor"
+
+if [ -n "$from" ]; then
+	base=$from
+elif [ -n "$version" ]; then
+	base=$REPO/releases/download/v$version
+else
+	base=$REPO/releases/latest/download
+fi
+
+# All work is done in a folder beside the install, so the finished folder is
+# moved into place in one step; on any failure it goes, and so does the
+# install folder if this run made it and left it empty.
+dir_existed=0
+[ -d "$dir" ] && dir_existed=1
+mkdir -p "$dir"
+dir=$(cd "$dir" && pwd)
+tmp=$(mktemp -d "$dir/.install.XXXXXX")
+cleanup() {
+	rm -rf "$tmp"
+	[ $dir_existed = 1 ] || rmdir "$dir" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+
+# get copies the release file $1 into $tmp, from --from's folder or the web.
+get() {
+	if [ -n "$from" ]; then
+		cp "$from/$1" "$tmp/$1" 2>/dev/null || die "no $1 in $from"
+	else
+		curl -fsSL -o "$tmp/$1" "$base/$1" || die "could not download $base/$1"
+	fi
+}
+
+get SHA256SUMS
+line=$(grep "_${PLATFORM}\.tar\.gz\$" "$tmp/SHA256SUMS" | head -n 1) || true
+[ -n "$line" ] || die "that release has no Mac archive ($PLATFORM) in its SHA256SUMS; the first with one is 0.1.8"
+sum=${line%% *}
+archive=${line##* }
+archive=${archive#\*}
+release=${archive#vista-forge-toolkit_}
+release=${release%_"$PLATFORM".tar.gz}
+case $archive$release in
+*/* | *[!A-Za-z0-9._-]*) die "SHA256SUMS names an archive this script will not unpack: $archive" ;;
+esac
+
+get "$archive"
+got=$(shasum -a 256 "$tmp/$archive" | cut -d ' ' -f 1)
+[ "$got" = "$sum" ] || die "the checksum of $archive is $got, but SHA256SUMS says $sum: nothing was installed"
+say "Checked $archive against SHA256SUMS."
+
+dest=$dir/$release
+if [ -e "$dest" ]; then
+	say "$dest is already there and was left as it is."
+else
+	mkdir "$tmp/unpacked"
+	tar -xzf "$tmp/$archive" -C "$tmp/unpacked"
+	set -- "$tmp/unpacked"/*
+	[ $# = 1 ] && [ -d "$1" ] || die "$archive does not hold one folder"
+	xattr -dr com.apple.quarantine "$1" 2>/dev/null || true
+	mv "$1" "$dest"
+	say "Unpacked it into $dest."
+fi
+ln -sfn "$release" "$dir/current"
+bin=$dir/current
+
+for prog in m v; do
+	out=$("$bin/$prog" --version -o text </dev/null 2>&1) || die "$bin/$prog does not run: $out"
+	say "  $prog  commit $(say "$out" | sed -n 's/^commit  *//p' | head -n 1)"
+done
+
+path_line="export PATH=\"$bin:\$PATH\""
+case $(basename "${SHELL:-}") in
+bash) rc=$HOME/.bash_profile ;;
+zsh) rc=$HOME/.zshrc ;;
+*) rc='' ;;
+esac
+on_path=1
+if [ $modify_path = 0 ] || [ -z "$rc" ]; then
+	on_path=0
+	say "To put the toolkit on your PATH, add this line to your shell's start-up file:"
+	say "  $path_line"
+elif [ -f "$rc" ] && grep -qxF "$path_line" "$rc"; then
+	say "$rc already puts $bin on your PATH."
+else
+	printf '\n# The vista-forge toolkit, added by %s\n%s\n' "$ME" "$path_line" >>"$rc"
+	say "Added $bin to your PATH in $rc."
+fi
+
+for prog in m v; do
+	other=$(command -v "$prog" 2>/dev/null) || continue
+	case $other in
+	"$dir"/*) ;;
+	*) say "Note: another $prog is on your PATH, at $other. The toolkit's PATH line puts its own first, unless a start-up file puts that folder ahead of it later." ;;
+	esac
+done
+
+say ""
+say "The vista-forge toolkit $release is installed."
+if [ $on_path = 1 ]; then
+	say "Open a new terminal, or run this line in this one:"
+	say "  $path_line"
+fi
+say "Then read $bin/README.md: what you need besides the toolkit, and where to start."
