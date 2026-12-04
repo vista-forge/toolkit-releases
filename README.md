@@ -127,11 +127,12 @@ its IRIS route reaches an IRIS VistA you already have at its web address,
 and needs no Docker to do it. From 0.1.3, each release is tested on both
 before it is published.
 
-**With 0.1.8, if Docker is installed on your machine, it must be running,
-even for IRIS.** With Docker installed and stopped, every command on an
-IRIS VistA refuses with `RUN_LOCK_UNRESOLVED` (measured on a Mac with
-Docker Desktop not started). Start Docker and run the command again. A
-machine with no Docker installed is not affected.
+**With 0.1.8 and earlier, if Docker is installed on your machine, it must
+be running, even for IRIS.** With Docker installed and stopped, every
+command on an IRIS VistA refuses with `RUN_LOCK_UNRESOLVED` (measured on a
+Mac with Docker Desktop not started, and on Linux with 0.1.4 and 0.1.8).
+Start Docker and run the command again. A machine with no Docker installed
+is not affected.
 
 The `worldvista/vehu` image is built for Linux on Intel or AMD alone. On a
 Mac, the tools were tested against VistAs on another machine: a YottaDB

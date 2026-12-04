@@ -174,12 +174,16 @@ for prog in m v; do
 	esac
 done
 
-# The YottaDB route runs its VistA in Docker; with 0.1.8, Docker installed
-# and stopped also makes every command on an IRIS VistA refuse.
+# The YottaDB route runs its VistA in Docker. In releases up to 0.1.8,
+# Docker installed and stopped also makes every command on an IRIS VistA
+# refuse (measured on 0.1.4 and 0.1.8); later releases answer.
 if ! command -v docker >/dev/null 2>&1; then
 	say "Docker is not installed: a VistA on IRIS needs none, and the YottaDB route runs its VistA in Docker."
 elif ! docker info </dev/null >/dev/null 2>&1; then
-	say "Docker is installed but not running. Start it before using m and v: the YottaDB route needs it, and with 0.1.8 so does a VistA on IRIS."
+	case $release in
+	0.0.* | 0.1.[0-8]) say "Docker is installed but not running. Start it before using m and v: the YottaDB route needs it, and with $release so does a VistA on IRIS." ;;
+	*) say "Docker is installed but not running. The YottaDB route needs it running; a VistA on IRIS does not." ;;
+	esac
 fi
 
 say ""
