@@ -50,7 +50,7 @@ prints the line to add).
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.8
+V=0.1.9
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -77,7 +77,7 @@ shell it prints the line to add).
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.8
+V=0.1.9
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -103,7 +103,7 @@ Both scripts take the same options, after `sh -s --` (on a Mac, write
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.8
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.9
 ```
 
 - `--version V`: install release `V` instead of the newest.
