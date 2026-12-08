@@ -116,7 +116,10 @@ Select-String -Quiet (Get-FileHash $Z).Hash SHA256SUMS
 ```
 
 The last line must print `True`; if it prints `False`, the download is
-not the one released: delete it and download it again. Then unpack it,
+not the one released: delete it and download it again. A zip downloaded in
+a web browser instead, into this folder, works the same: the browser
+marks it as from the internet, and `Expand-Archive` does not copy that
+mark onto the programs. Then unpack it,
 and put its folder on your `PATH`, for you alone, with no administrator:
 
 ```powershell
