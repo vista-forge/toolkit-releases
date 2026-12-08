@@ -23,10 +23,12 @@ Apple Silicon (`darwin_arm64`), and Windows on Intel or AMD
 (`windows_amd64`). Releases 0.1.8 and 0.1.9 are for Linux and the Mac,
 and 0.1.4 and earlier for Linux alone.
 
-Linux and the Mac each have a one-line install and the same steps by
-hand. Both put the toolkit in `~/vista-forge-toolkit/<version>`, point
-`~/vista-forge-toolkit/current` at it, and put `current` on your `PATH`.
-Windows has steps by hand, below. Then open a new terminal, run
+Each platform has a one-line install and the same steps by hand. On
+Linux and the Mac they put the toolkit in `~/vista-forge-toolkit/<version>`,
+point `~/vista-forge-toolkit/current` at it, and put `current` on your
+`PATH`. On Windows they put it in
+`%LOCALAPPDATA%\vista-forge-toolkit\<version>` and put that folder on your
+`Path`. Then open a new terminal, run
 `m --version` and `v --version`, and read the `README.md` in the folder
 the toolkit was put in, which says what you need besides the download,
 how to install the two VS Code extensions, and where to start.
@@ -101,8 +103,21 @@ the script's `--from` option, below, which removes the mark, or run
 
 ### Windows (Intel or AMD)
 
-In Windows PowerShell, setting `$V` to the newest release's version.
-`curl.exe` is part of Windows 10 from version 1803:
+In Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1 | iex
+```
+
+The script, [`install-windows.ps1`](install-windows.ps1), downloads the
+newest release's Windows zip and `SHA256SUMS`, checks the zip against its
+checksum, unpacks it, and puts its folder first on your `Path`, in the
+window it ran in and in every window opened after. A later release takes
+the earlier one's place on `Path`. It keeps names such as `%USERPROFILE%`
+in your `Path` as they were.
+
+By hand, setting `$V` to the newest release's version. `curl.exe` is part
+of Windows 10 from version 1803:
 
 ```powershell
 $V = '0.1.10'
@@ -153,10 +168,20 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
   platform and its `SHA256SUMS`, already downloaded, instead of
   downloading them.
 
+The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath` and
+`-From`, after the script block:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.10
+```
+
+Its `-From` also takes a web address serving the two files.
+
 Running a script again with a newer release puts it beside the earlier one
-and points `current` at it; the script never removes a folder. A release
-already installed is left as it is. Each script also says when Docker is
-not installed, or is installed and not running.
+and points `current` at it, or on Windows puts it on `Path` in the earlier
+one's place; no script removes a folder. A release already installed is
+left as it is. The Linux and Mac scripts also say when Docker is not
+installed, or is installed and not running.
 
 ## What you need
 
