@@ -20,7 +20,7 @@ main() {
 	local ME=setup-wsl-vista-dev.sh
 	local TOOLKIT_SCRIPT=https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh
 	local BASE=worldvista/vehu READY=vehu-dev:ready NEED_GB=30
-	local version='' name=myvista
+	local version='' name=myvista port=9430
 
 	usage() {
 		cat <<'EOF'
@@ -32,6 +32,8 @@ Options (after `| bash -s --` when the script is piped):
                 newest
   --name NAME   call your VistA copy, its container and its instance NAME
                 instead of myvista
+  --port N      publish its RPC Broker on 127.0.0.1 port N instead of 9430,
+                when another program already uses 9430
   --help        print this and stop
 EOF
 	}
@@ -53,6 +55,11 @@ EOF
 			name=$2
 			shift 2
 			;;
+		--port)
+			[ $# -ge 2 ] || die "--port needs a port number"
+			port=$2
+			shift 2
+			;;
 		--help | -h)
 			usage
 			exit 0
@@ -61,6 +68,7 @@ EOF
 		esac
 	done
 	[[ $name =~ ^[a-z][a-z0-9_-]*$ ]] || die "--name takes lower-case letters, digits, - and _, starting with a letter: $name"
+	[[ $port =~ ^[1-9][0-9]{0,4}$ ]] && [ "$port" -le 65535 ] || die "--port takes a port number from 1 to 65535: $port"
 	[ -z "$version" ] || [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--version takes a release number such as 0.1.10: $version"
 
 	# ---- Checks, before anything changes ------------------------------
@@ -89,7 +97,7 @@ EOF
 	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
 	say "  - the public image $BASE, about 8 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
-	say "  - your VistA copy, the container and instance $name"
+	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
 	say "  - vista-fresh, a few lines in ~/.bashrc"
 	say ""
 
@@ -117,9 +125,9 @@ EOF
 		printf 'set -euo pipefail\nME=%s\nsetup_rest "$@"\n' "$ME"
 	} >"$rest"
 	if docker info >/dev/null 2>&1; then
-		bash "$rest" "$name" "$BASE" "$READY" "$TOOLKIT_SCRIPT" "$version" </dev/null
+		bash "$rest" "$name" "$BASE" "$READY" "$TOOLKIT_SCRIPT" "$version" "$port" </dev/null
 	else
-		sg docker -c "bash $rest $name $BASE $READY $TOOLKIT_SCRIPT '$version'" </dev/null
+		sg docker -c "bash $rest $name $BASE $READY $TOOLKIT_SCRIPT '$version' $port" </dev/null
 	fi
 	rm -f "$rest"
 
@@ -131,10 +139,10 @@ EOF
 	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
 }
 
-# setup_rest NAME BASE READY TOOLKIT_SCRIPT VERSION installs the toolkit and
+# setup_rest NAME BASE READY TOOLKIT_SCRIPT VERSION PORT installs the toolkit and
 # the disposable VistA. It runs in a shell of its own, in the docker group.
 setup_rest() {
-	local name=$1 base=$2 ready=$3 toolkit_script=$4 version=$5
+	local name=$1 base=$2 ready=$3 toolkit_script=$4 version=$5 port=$6
 	local tk=$HOME/vista-forge-toolkit/current
 
 	# wait_for INSTANCE: until its engine answers, for up to three minutes.
@@ -191,11 +199,11 @@ setup_rest() {
 		cat >>"$HOME/.bashrc" <<EOF
 
 # vista-forge: vista-fresh [NAME] throws the VistA copy NAME ($name if not
-# given) away and starts a clean one from $ready. Only $name publishes the
-# RPC Broker's port, 9430, to Windows.
+# given) away and starts a clean one from $ready. Only $name publishes its
+# RPC Broker to Windows, on 127.0.0.1 port $port.
 vista-fresh() {
 	local n=\${1:-$name} ports=
-	[ "\$n" = $name ] && ports="-p 127.0.0.1:9430:9430"
+	[ "\$n" = $name ] && ports="-p 127.0.0.1:$port:9430"
 	docker rm -f "\$n" >/dev/null 2>&1 || true
 	docker run -d --name "\$n" --restart unless-stopped \$ports $ready >/dev/null || return
 	m instance inspect "\$n" >/dev/null 2>&1 ||
@@ -209,7 +217,7 @@ EOF
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 	else
-		docker run -d --name "$name" --restart unless-stopped -p 127.0.0.1:9430:9430 "$ready" >/dev/null
+		docker run -d --name "$name" --restart unless-stopped -p "127.0.0.1:$port:9430" "$ready" >/dev/null
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start

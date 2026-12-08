@@ -1,11 +1,13 @@
 # VistA development on Windows
 
-> **Not yet run on Windows.** The script on this page has not been run in
-> WSL on a Windows machine. What it is built on has been run on Linux:
-> the toolkit's Linux build, and the start page's commands that install
-> MSL, its native helpers and VSL on a vehu copy in Docker. If a step
-> fails for you, the script stops with that step's own message, and
-> running it again carries on from there.
+> **Not yet run on Windows.** The script on this page has been run on
+> Linux outside WSL, with the toolkit's 0.1.10 release: every step after
+> Docker is installed, twice, then the first steps and the disposable
+> VistA commands below. It has not been run in WSL itself, nor have the
+> steps that install Docker and add you to the `docker` group, nor has
+> CPRS on Windows reached the VistA it starts. If a step fails for you,
+> the script stops with that step's own message, and running it again
+> carries on from there.
 
 This page sets up a VistA development machine on your own Windows 11
 laptop. You install two things yourself, WSL with Ubuntu and, if you
@@ -94,6 +96,8 @@ Options go after `| bash -s --`:
 - `--version V`: install toolkit release `V`, such as `0.1.10`, instead
   of the newest.
 - `--name NAME`: call your VistA copy `NAME` instead of `myvista`.
+- `--port N`: publish its RPC Broker on port `N` instead of `9430`,
+  when another program on your laptop already uses `9430`.
 - `--help`: print the options and stop.
 
 ## First steps
@@ -160,8 +164,8 @@ on the Windows drive are many times slower for Ubuntu to read.
 
 ## CPRS
 
-Your copy `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`,
-on Windows as well as in Ubuntu, so a CPRS installed on Windows can sign
+Your copy `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`
+(or the port you gave `--port`), on Windows as well as in Ubuntu, so a CPRS installed on Windows can sign
 on to it. CPRS is not part of this setup. The sign-ons of vehu's demo
 people are in WorldVistA's documentation for the image.
 
