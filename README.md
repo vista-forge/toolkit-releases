@@ -103,6 +103,13 @@ the script's `--from` option, below, which removes the mark, or run
 
 ### Windows (Intel or AMD)
 
+For a whole VistA development machine on Windows 11 (Ubuntu in WSL2,
+Docker, the toolkit, and a disposable VistA to work on), see
+[VistA development on Windows](WINDOWS-VISTA-DEV.md): you install WSL
+with Ubuntu, and one script in Ubuntu sets up the rest. Its script has
+not yet been run on Windows. The rest of this section installs the
+toolkit alone, for Windows itself.
+
 In Windows PowerShell:
 
 ```powershell

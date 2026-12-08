@@ -1,0 +1,197 @@
+# VistA development on Windows
+
+> **Not yet run on Windows.** The script on this page has not been run in
+> WSL on a Windows machine. What it is built on has been run on Linux:
+> the toolkit's Linux build, and the start page's commands that install
+> MSL, its native helpers and VSL on a vehu copy in Docker. If a step
+> fails for you, the script stops with that step's own message, and
+> running it again carries on from there.
+
+This page sets up a VistA development machine on your own Windows 11
+laptop. You install two things yourself, WSL with Ubuntu and, if you
+want it, VS Code. Then one script, run inside Ubuntu, does the rest:
+
+- **Docker,** from Ubuntu's own packages. This is the Docker engine
+  alone, not Docker Desktop.
+- **The vista-forge toolkit,** `m` and `v`, from its Linux release.
+- **A disposable VistA,** made from the public `worldvista/vehu` image
+  with MSL, its native helpers and VSL already installed. It is saved
+  once as the image `vehu-dev:ready`, and you work on a copy of it, the
+  container and instance `myvista`. When you break it, `vista-fresh`
+  throws the copy away and starts a clean one.
+
+Everything here is open source and free for personal use.
+
+## System requirements
+
+- **Windows 11,** kept up to date, on a 64-bit Intel or AMD processor.
+  A Windows on Arm laptop will not work: the vehu image is built for
+  Intel and AMD only.
+- **16 GB of memory.** WSL2 takes up to half of it while Ubuntu runs.
+- **About 30 GB free on drive C:** about 8 GB for the vehu image, a few
+  GB for each copy of VistA once you have worked on it, and the rest
+  for Ubuntu and Docker.
+- **Virtualisation turned on** in the laptop's firmware settings. It is
+  on for most laptops; if it is not, the WSL install says so.
+- **Administrator rights once,** to install WSL.
+- **An internet connection.** The long step is downloading the vehu
+  image.
+
+## What you install yourself
+
+### 1. WSL with Ubuntu (required)
+
+WSL runs Linux inside Windows, with no separate virtual machine to
+manage. In PowerShell, opened with **Run as administrator**:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart Windows if it asks you to. Ubuntu then opens and asks you to
+choose a Linux user name and password; `sudo` asks for that password
+later. To open Ubuntu again at any time, choose **Ubuntu 24.04** in the
+Start menu, or type `wsl -d Ubuntu-24.04` in PowerShell.
+
+### 2. VS Code (recommended)
+
+Install [VS Code](https://code.visualstudio.com) on Windows, then its
+**WSL** extension from the Extensions view. The toolkit's own two VS
+Code extensions are installed after the script, below.
+
+## Run the setup script
+
+In Ubuntu, as your own user:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
+```
+
+The script, [`setup-wsl-vista-dev.sh`](setup-wsl-vista-dev.sh), first
+checks that it is in Ubuntu in WSL, on Intel or AMD, with systemd
+running and enough free space on drive C. It changes nothing if one of
+those falls short. It lists what it is about to install, then does it:
+
+1. **Docker,** with `apt-get install docker.io`, if Docker is not there.
+   It starts it, and adds you to the `docker` group. `sudo` asks for
+   your Ubuntu password here.
+2. **The toolkit,** with its Linux install script, unchanged, into
+   `~/vista-forge-toolkit/current`. It adds a line to `~/.bashrc` that
+   puts the toolkit on your `PATH`.
+3. **The vehu image,** downloaded once.
+4. **`vehu-dev:ready`.** It installs MSL, its native helpers and VSL on a
+   copy of vehu in a container of its own, with the commands the
+   toolkit's start page uses, stops it cleanly, and saves it.
+5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
+   names it to the tools, and says hello from it.
+6. **`vista-fresh`,** a few lines in `~/.bashrc`.
+
+You can run the script again at any time. Each step already done is left
+as it is, so after a failure, running it again carries on from there.
+
+Options go after `| bash -s --`:
+
+- `--version V`: install toolkit release `V`, such as `0.1.10`, instead
+  of the newest.
+- `--name NAME`: call your VistA copy `NAME` instead of `myvista`.
+- `--help`: print the options and stop.
+
+## First steps
+
+Open a new Ubuntu window, so that the toolkit is on your `PATH` and you
+are in the `docker` group. Then:
+
+```bash
+m engine status --instance myvista
+m engine exec --instance myvista 'write "hello",!'
+v db rows 19 --max 3 --instance myvista
+```
+
+These show your VistA and its engine, run a line of M on it, and read
+the first three entries of its OPTION file through VSL.
+
+To run MSL's own test suites on your copy:
+
+```bash
+cd ~/vista-forge-toolkit/current/m-stdlib/tests
+m test --instance myvista *TST.m
+```
+
+From here, the toolkit's own `README.md`, in
+`~/vista-forge-toolkit/current`, and the start page lead on: a first
+program written test-first, the worked examples, and shipping your work
+as a KIDS build. Skip the start page's steps that install MSL and VSL:
+your copy already has them.
+
+## A disposable VistA
+
+Your copy, `myvista`, is yours to break. Nothing you do to it changes
+`vehu-dev:ready`.
+
+| To | Type in Ubuntu |
+|---|---|
+| Throw `myvista` away and start a clean copy | `vista-fresh` |
+| Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
+| Throw `scratch` away for good | `docker rm -f scratch && m instance remove scratch` |
+| Stop or start a copy | `m engine down --instance myvista`, `m engine up --instance myvista` |
+| Save a copy as it is now, to start from later | `m engine down --instance myvista && docker commit myvista vehu-dev:mine && m engine up --instance myvista` |
+
+`vista-fresh` starts a copy from `vehu-dev:ready`. It is a few lines in
+your `~/.bashrc`, so you can read it or change which image it starts
+from. A new copy takes a little while to answer after it starts;
+`m instance check myvista` tells you when it does. Each copy uses a few
+GB of disk once you have worked on it, and gives them back when it is
+thrown away.
+
+Copies start again by themselves whenever Ubuntu starts, unless you
+stopped them.
+
+## Your editor
+
+In VS Code, run **WSL: Connect to WSL** from the command palette
+(Ctrl+Shift+P). In that window, open the Extensions view, choose
+**… → Install from VSIX…**, and install the toolkit's two extensions
+from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`
+and `vista-compass.vsix`. Open your work folder in that same window:
+your files stay in Ubuntu, and so do the tools that read them.
+
+Keep your work under your Ubuntu home folder, not under `/mnt/c`. Files
+on the Windows drive are many times slower for Ubuntu to read.
+
+## CPRS
+
+Your copy `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`,
+on Windows as well as in Ubuntu, so a CPRS installed on Windows can sign
+on to it. CPRS is not part of this setup. The sign-ons of vehu's demo
+people are in WorldVistA's documentation for the image.
+
+## Disk space and memory
+
+WSL keeps Ubuntu in one disk file, which grows as you work and does not
+shrink by itself when you throw copies away. To let it shrink, run this
+once in PowerShell:
+
+```powershell
+wsl --manage Ubuntu-24.04 --set-sparse true
+```
+
+To give WSL2 less or more memory, put this in `%UserProfile%\.wslconfig`
+and run `wsl --shutdown`:
+
+```ini
+[wsl2]
+memory=6GB
+```
+
+## Taking it all away
+
+In PowerShell:
+
+```powershell
+wsl --unregister Ubuntu-24.04
+```
+
+This deletes Ubuntu and everything in it: the toolkit, Docker, every
+VistA copy and image, and your files there. Copy out anything you want
+to keep first. WSL itself stays installed; to remove it, uninstall
+**Windows Subsystem for Linux** in **Settings → Apps → Installed apps**.
