@@ -17,17 +17,19 @@ download:
 ## Install
 
 Each release on the [Releases page](https://github.com/vista-forge/toolkit-releases/releases)
-has one archive per platform and a `SHA256SUMS` file. From 0.1.8 there are
-two platforms: Linux on Intel or AMD (`linux_amd64`), and a Mac with Apple
-Silicon (`darwin_arm64`). Releases 0.1.4 and earlier are for Linux alone.
+has one archive per platform and a `SHA256SUMS` file. From 0.1.10 there
+are three platforms: Linux on Intel or AMD (`linux_amd64`), a Mac with
+Apple Silicon (`darwin_arm64`), and Windows on Intel or AMD
+(`windows_amd64`). Releases 0.1.8 and 0.1.9 are for Linux and the Mac,
+and 0.1.4 and earlier for Linux alone.
 
-Each platform has a one-line install and the same steps by hand. Both put
-the toolkit in `~/vista-forge-toolkit/<version>`, point
+Linux and the Mac each have a one-line install and the same steps by
+hand. Both put the toolkit in `~/vista-forge-toolkit/<version>`, point
 `~/vista-forge-toolkit/current` at it, and put `current` on your `PATH`.
-Then open a new terminal, run `m --version` and `v --version`, and read
-`~/vista-forge-toolkit/current/README.md`, which says what you need
-besides the download, how to install the two VS Code extensions, and where
-to start.
+Windows has steps by hand, below. Then open a new terminal, run
+`m --version` and `v --version`, and read the `README.md` in the folder
+the toolkit was put in, which says what you need besides the download,
+how to install the two VS Code extensions, and where to start.
 
 ### Linux (Intel or AMD)
 
@@ -50,7 +52,7 @@ prints the line to add).
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.9
+V=0.1.10
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -77,7 +79,7 @@ shell it prints the line to add).
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.9
+V=0.1.10
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -97,13 +99,47 @@ shell's `killed`. If the archive came through a browser, install it with
 the script's `--from` option, below, which removes the mark, or run
 `xattr -dr com.apple.quarantine .` once inside the unpacked folder.
 
+### Windows (Intel or AMD)
+
+In Windows PowerShell, setting `$V` to the newest release's version.
+`curl.exe` is part of Windows 10 from version 1803:
+
+```powershell
+$V = '0.1.10'
+$U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
+$Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
+$D = "$env:LOCALAPPDATA\vista-forge-toolkit"
+New-Item -ItemType Directory -Force $D | Out-Null; Set-Location $D
+curl.exe -fLO "$U/$Z"
+curl.exe -fLO "$U/SHA256SUMS"
+Select-String -Quiet (Get-FileHash $Z).Hash SHA256SUMS
+```
+
+The last line must print `True`; if it prints `False`, the download is
+not the one released: delete it and download it again. Then unpack it,
+and put its folder on your `PATH`, for you alone, with no administrator:
+
+```powershell
+Expand-Archive $Z .
+Rename-Item "vista-forge-toolkit-$V-windows-amd64" $V
+Remove-Item $Z, SHA256SUMS
+$p = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', "$D\$V;$p", 'User')
+```
+
+Open a new PowerShell window and run `m --version`. Installing a newer
+release the same way puts it beside this one and first on your `PATH`.
+The programs keep their instances and logins in `%AppData%\m\`. They are
+not signed. Before release they were run on Windows 10, version 1809, in
+Windows PowerShell 5.1, against an IRIS VistA at its web address.
+
 ### The scripts' options
 
-Both scripts take the same options, after `sh -s --` (on a Mac, write
+The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, write
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.9
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.10
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -139,6 +175,10 @@ Mac, the tools were tested against VistAs on another machine: a YottaDB
 VistA in Docker there, reached with `DOCKER_HOST=ssh://…`, and an IRIS
 VistA at its web address. Running that image in Docker on the Mac itself
 has not been tested.
+
+On Windows, the tools were tested against an IRIS VistA at its web
+address alone. The YottaDB route, which needs Docker, has not been tested
+on Windows.
 
 **Releases 0.1.2 and earlier have a problem on IRIS, fixed in 0.1.3.** Over
 an IRIS VistA's web address, their `v pkg` steps that read routines already
