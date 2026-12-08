@@ -10,7 +10,8 @@
 > WSL itself, `sudo` asking for a password (that machine's user needed
 > none), and Windows reaching the VistA copy's broker port. If a step
 > fails for you, the script stops with that step's own message, and
-> running it again carries on from there.
+> running it again carries on from there. The top of the script says
+> step by step what it does, why, and how it was tested.
 
 This page sets up a VistA development machine on your own Windows 11
 laptop. You install two things yourself, WSL with Ubuntu and, if you
