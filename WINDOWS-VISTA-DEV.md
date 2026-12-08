@@ -1,13 +1,16 @@
 # VistA development on Windows
 
-> **Not yet run on Windows.** The script on this page has been run on
-> Linux outside WSL, with the toolkit's 0.1.10 release: every step after
-> Docker is installed, twice, then the first steps and the disposable
-> VistA commands below. It has not been run in WSL itself, nor have the
-> steps that install Docker and add you to the `docker` group, nor has
-> CPRS on Windows reached the VistA it starts. If a step fails for you,
-> the script stops with that step's own message, and running it again
-> carries on from there.
+> **Not yet run on Windows.** The script on this page has been run from
+> start to finish, with the toolkit's 0.1.10 release, in a new Ubuntu
+> 24.04 virtual machine standing in for WSL: it installed Docker, added
+> the user to the `docker` group, and set up the toolkit and the
+> disposable VistA, and a second run left it all as it was. The first
+> steps and the disposable VistA commands below were run there too, and
+> the VistA copy started again by itself after a restart. Not yet tried:
+> WSL itself, `sudo` asking for a password (that machine's user needed
+> none), and Windows reaching the VistA copy's broker port. If a step
+> fails for you, the script stops with that step's own message, and
+> running it again carries on from there.
 
 This page sets up a VistA development machine on your own Windows 11
 laptop. You install two things yourself, WSL with Ubuntu and, if you
@@ -30,9 +33,10 @@ Everything here is open source and free for personal use.
   A Windows on Arm laptop will not work: the vehu image is built for
   Intel and AMD only.
 - **16 GB of memory.** WSL2 takes up to half of it while Ubuntu runs.
-- **About 30 GB free on drive C:** about 8 GB for the vehu image, a few
-  GB for each copy of VistA once you have worked on it, and the rest
-  for Ubuntu and Docker.
+- **About 30 GB free on drive C.** The setup itself used about 17 GB in
+  a test: the vehu image is about 9 GB, and the rest is Docker, the
+  toolkit and the ready copy. Each copy of VistA you work on takes a
+  few GB more.
 - **Virtualisation turned on** in the laptop's firmware settings. It is
   on for most laptops; if it is not, the WSL install says so.
 - **Administrator rights once,** to install WSL.

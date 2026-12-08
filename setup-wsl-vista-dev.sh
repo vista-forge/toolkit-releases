@@ -95,7 +95,7 @@ EOF
 	say "This installs, in Ubuntu:"
 	say "  - Docker, from Ubuntu's own packages (docker.io), if it is not there"
 	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
-	say "  - the public image $BASE, about 8 GB once unpacked"
+	say "  - the public image $BASE, about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
 	say "  - vista-fresh, a few lines in ~/.bashrc"
@@ -165,7 +165,7 @@ setup_rest() {
 
 	# The public image, downloaded once.
 	if ! docker image inspect "$base" >/dev/null 2>&1; then
-		say "Downloading $base, about 8 GB once unpacked: this is the long step."
+		say "Downloading $base, about 9 GB once unpacked: this is the long step."
 		docker pull "$base"
 	fi
 
