@@ -14,7 +14,26 @@ download:
   Language Tools and VistA Compass;
 - `AGENTS.md`, a page written for an AI assistant working with you.
 
-## Install
+Install the toolkit alone, to work against a VistA you already have; or
+set up a whole VistA development machine, the toolkit plus a VistA of
+your own to develop on.
+
+## Contents
+
+- [The toolkit alone](#the-toolkit-alone)
+  - [Toolkit on a Mac (Apple Silicon)](#toolkit-on-a-mac-apple-silicon)
+  - [Toolkit on Windows (Intel or AMD)](#toolkit-on-windows-intel-or-amd)
+  - [Toolkit on Linux (Intel or AMD)](#toolkit-on-linux-intel-or-amd)
+  - [The scripts' options](#the-scripts-options)
+- [A whole VistA development machine](#a-whole-vista-development-machine)
+  - [Full VistA on a Mac (Apple Silicon)](#full-vista-on-a-mac-apple-silicon)
+  - [Full VistA on Windows 11 (WSL)](#full-vista-on-windows-11-wsl)
+- [What you need](#what-you-need)
+- [Where to start](#where-to-start)
+- [Licence and source](#licence-and-source)
+- [Questions and problems](#questions-and-problems)
+
+## The toolkit alone
 
 Each release on the [Releases page](https://github.com/vista-forge/toolkit-releases/releases)
 has one archive per platform and a `SHA256SUMS` file. From 0.1.10 there
@@ -33,40 +52,7 @@ point `~/vista-forge-toolkit/current` at it, and put `current` on your
 the toolkit was put in, which says what you need besides the download,
 how to install the two VS Code extensions, and where to start.
 
-### Linux (Intel or AMD)
-
-```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
-```
-
-On a machine with `wget` and no `curl`:
-
-```
-wget -qO- https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
-```
-
-The script, [`install-linux.sh`](install-linux.sh), downloads the newest
-release's Linux archive and `SHA256SUMS`, checks the archive against its
-checksum, unpacks it, and adds a line to `~/.bashrc` that puts the toolkit
-on your `PATH` (`~/.zshrc` if your shell is zsh; with another shell it
-prints the line to add).
-
-By hand, setting `V` to the newest release's version:
-
-```
-V=0.1.11
-U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
-mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
-curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
-curl -fLO $U/SHA256SUMS
-sha256sum -c --ignore-missing SHA256SUMS
-tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
-mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
-rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
-echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.bashrc
-```
-
-### Mac (Apple Silicon)
+### Toolkit on a Mac (Apple Silicon)
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
@@ -98,22 +84,11 @@ browser.** The programs are not signed by Apple: macOS marks a file a
 browser downloads, `tar` copies the mark onto every file it unpacks, and
 macOS then stops each program as it starts, with no message but the
 shell's `killed`. If the archive came through a browser, install it with
-the script's `--from` option, below, which removes the mark, or run
+the script's `--from` option
+([the scripts' options](#the-scripts-options)), which removes the mark, or run
 `xattr -dr com.apple.quarantine .` once inside the unpacked folder.
 
-For a whole VistA development machine on a Mac with Apple Silicon
-(Docker Desktop, the toolkit, and a disposable VistA built for the Mac's
-own processor), see [VistA development on a Mac](MAC-VISTA-DEV.md): you
-install Docker Desktop, and one script in Terminal sets up the rest.
-
-### Windows (Intel or AMD)
-
-For a whole VistA development machine on Windows 11 (Ubuntu in WSL2,
-Docker, the toolkit, and a disposable VistA to work on), see
-[VistA development on Windows](WINDOWS-VISTA-DEV.md): you install WSL
-with Ubuntu, and one script in Ubuntu sets up the rest. Its script has
-been run on Linux, but not yet in WSL on Windows. The rest of this section installs the
-toolkit alone, for Windows itself.
+### Toolkit on Windows (Intel or AMD)
 
 In Windows PowerShell:
 
@@ -163,6 +138,39 @@ The programs keep their instances and logins in `%AppData%\m\`. They are
 not signed. Before release they were run on Windows 10, version 1809, in
 Windows PowerShell 5.1, against an IRIS VistA at its web address.
 
+### Toolkit on Linux (Intel or AMD)
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+On a machine with `wget` and no `curl`:
+
+```
+wget -qO- https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+The script, [`install-linux.sh`](install-linux.sh), downloads the newest
+release's Linux archive and `SHA256SUMS`, checks the archive against its
+checksum, unpacks it, and adds a line to `~/.bashrc` that puts the toolkit
+on your `PATH` (`~/.zshrc` if your shell is zsh; with another shell it
+prints the line to add).
+
+By hand, setting `V` to the newest release's version:
+
+```
+V=0.1.11
+U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
+mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
+curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
+curl -fLO $U/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
+mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
+rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
+echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.bashrc
+```
+
 ### The scripts' options
 
 The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, write
@@ -195,9 +203,51 @@ one's place; no script removes a folder. A release already installed is
 left as it is. The Linux and Mac scripts also say when Docker is not
 installed, or is installed and not running.
 
+## A whole VistA development machine
+
+One script installs the toolkit and a disposable VistA: the public
+`worldvista/vehu`, with MSL and VSL already installed, saved once as an
+image, and a copy of it to work on. When you break the copy, `vista-fresh`
+replaces it with a clean one in seconds. You install Docker yourself
+first; the script installs the toolkit, so there is no need to install
+it separately. Both scripts use the same build of `worldvista/vehu`,
+named by its digest. Each page says what you need, what the script does,
+how to take it all away, and what was and was not tried.
+
+### Full VistA on a Mac (Apple Silicon)
+
+The page: [VistA development on a Mac](MAC-VISTA-DEV.md). You need an M1
+or later, 8 GB of memory, about 40 GB free, and Docker Desktop installed
+and running. Then, in Terminal:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+```
+
+vehu is built for Intel and AMD alone, so the script builds it for the
+Mac's own processor: its database and routines unchanged, on YottaDB for
+Apple Silicon, with no emulation. It has been run from start to finish
+on a Mac with an M1, 8 GB of memory and Docker Desktop.
+
+### Full VistA on Windows 11 (WSL)
+
+The page: [VistA development on Windows](WINDOWS-VISTA-DEV.md). You need
+Windows 11, 16 GB of memory, about 30 GB free on drive C, and WSL with
+Ubuntu, which you install yourself. Then, in Ubuntu:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
+```
+
+It installs Docker in Ubuntu as well. It has been run from start to
+finish in an Ubuntu 24.04 virtual machine standing in for WSL, but not
+yet in WSL on a Windows machine.
+
 ## What you need
 
-A VistA to work on: the download does not include one. The start page's
+For the toolkit alone, a VistA to work on: the download does not include
+one; [a whole VistA development machine](#a-whole-vista-development-machine)
+gives you one. The start page's
 YottaDB route runs one in Docker from the public `worldvista/vehu` image;
 its IRIS route reaches an IRIS VistA you already have at its web address,
 and needs no Docker to do it. From 0.1.3, each release is tested on both
