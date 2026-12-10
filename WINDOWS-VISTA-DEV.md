@@ -91,7 +91,8 @@ those falls short. It lists what it is about to install, then does it:
    toolkit's start page uses, stops it cleanly, and saves it.
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
    names it to the tools, gives it a `v` profile, which marks it as a
-   VistA so that VistA Compass offers it, and says hello from it.
+   VistA so that VistA Compass offers it, makes it the default instance
+   when none is saved, and says hello from it.
 6. **`vista-fresh`,** a few lines in `~/.bashrc`.
 
 You can run the script again at any time. Each step already done is left
@@ -166,6 +167,11 @@ VS Code, run **WSL: Connect to WSL** from the command palette
 from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`
 and `vista-compass.vsix`. Open your work folder in that same window:
 your files stay in Ubuntu, and so do the tools that read them.
+
+M Language Tools runs tests, coverage and code on the default instance,
+`myvista`, with nothing to choose. Choose your copy once in Compass:
+**VistA Compass: Choose the VistA…** from the command palette
+(Ctrl+Shift+P), then `myvista`.
 
 Keep your work under your Ubuntu home folder, not under `/mnt/c`. Files
 on the Windows drive are many times slower for Ubuntu to read.

@@ -262,8 +262,8 @@ EOF
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
-	say "  In VS Code:  choose $name once with each of these, from Ctrl+Shift+P:"
-	say "               M: Choose Instance, and VistA Compass: Choose the VistA…"
+	say "  In VS Code:  choose $name once with VistA Compass: Choose the VistA…, from Ctrl+Shift+P."
+	say "               M Language Tools uses the default instance: $name, unless another was saved."
 }
 
 # setup_rest NAME BASE READY TOOLKIT_SCRIPT VERSION PORT installs the toolkit
@@ -362,7 +362,10 @@ EOF
 	# whatever has been done to it. `m instance create` gives the tools the
 	# name; the instance list is ~/.config/m/instances.toml. `v profile
 	# create` marks the instance as a VistA in the same file: VistA Compass
-	# offers only the instances a profile names. It needs no sign-on.
+	# offers only the instances a profile names. It needs no sign-on. With
+	# no default instance saved, the copy becomes it: `m` and M Language
+	# Tools use it when nothing names an instance, so the first run needs no
+	# choosing. A default already saved is the developer's and is left alone.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 	else
@@ -372,6 +375,8 @@ EOF
 		m instance create "$name" --engine ydb --container "$name" --start
 	v profile inspect "$name" >/dev/null 2>&1 ||
 		v profile create "$name"
+	m instance list -o json | grep '"default": true' >/dev/null ||
+		m instance use "$name"
 	wait_for "$name"
 	# Prove it works: a line of M run on the copy, then the engine's health.
 	m engine exec --instance "$name" 'write "hello from VistA",!'

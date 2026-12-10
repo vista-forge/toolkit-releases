@@ -107,7 +107,8 @@ lists what it is about to install, then does it:
 4. **`vista-fresh`,** a few lines in `~/.zshrc` (or `~/.bash_profile`).
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
    names it to the tools, gives it a `v` profile, which marks it as a
-   VistA so that VistA Compass offers it, and says hello from it.
+   VistA so that VistA Compass offers it, makes it the default instance
+   when none is saved, and says hello from it.
 
 You can run the script again at any time. Each step already done is left
 as it is, so after a failure, running it again carries on from there.
@@ -182,15 +183,13 @@ you stopped them.
 The script installed M Language Tools and VistA Compass in VS Code,
 if VS Code was there; it says so near its start. If VS Code was open,
 reload its window (**Developer: Reload Window**). Then open the folder
-you will work in, and choose your copy once in each, from the command
-palette (Cmd+Shift+P):
-
-- **M: Choose Instance**, then `myvista`: tests, coverage and running
-  code in M Language Tools use it. The choice is kept for that folder.
-- **VistA Compass: Choose the VistA…**, then `myvista`: Compass builds
-  its tables from it the first time. The choice is kept on this Mac.
-
-Both are also a click on their items in the status bar. If the script
+you will work in. M Language Tools runs tests, coverage and code on the
+default instance, `myvista`, with nothing to choose; to use another
+instance in a folder, run **M: Choose Instance** from the command palette
+(Cmd+Shift+P). Choose your copy once in Compass: **VistA Compass: Choose
+the VistA…**, then `myvista`. Compass builds its tables from it the first
+time, and the choice is kept on this Mac. Both are also a click on their
+items in the status bar. If the script
 said VS Code was not found, install VS Code and run the script again;
 or install the two extensions by hand: in the Extensions view, choose
 **… → Install from VSIX…** and install, from

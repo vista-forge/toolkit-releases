@@ -74,7 +74,8 @@ what it is about to install, then does it:
    toolkit's start page uses, stops it cleanly, and saves it.
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
    names it to the tools, gives it a `v` profile, which marks it as a
-   VistA so that VistA Compass offers it, and says hello from it.
+   VistA so that VistA Compass offers it, makes it the default instance
+   when none is saved, and says hello from it.
 6. **`vista-fresh`,** a few lines in `~/.bashrc`.
 
 You can run the script again at any time. Each step already done is left
@@ -148,6 +149,11 @@ was not there yet, install it and run the setup again, or, in VS Code,
 open the Extensions view, choose **… → Install from VSIX…**, and install
 them from `~/vista-forge-toolkit/current/vscode/`:
 `m-language-tools.vsix` first, then `vista-compass.vsix`.
+
+M Language Tools runs tests, coverage and code on the default instance,
+`myvista`, with nothing to choose. Choose your copy once in Compass:
+**VistA Compass: Choose the VistA…** from the command palette
+(Ctrl+Shift+P), then `myvista`.
 
 ## The RPC Broker
 
