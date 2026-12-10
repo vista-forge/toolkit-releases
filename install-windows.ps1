@@ -6,7 +6,9 @@
 # It downloads the newest release's Windows zip and SHA256SUMS, checks the
 # zip against its checksum, unpacks it into
 # %LOCALAPPDATA%\vista-forge-toolkit\<version>, and puts that folder on your
-# Path, in this window and in every new one. -Help lists the options. Linux
+# Path, in this window and in every new one. When VS Code is installed, it
+# then installs the toolkit's two VS Code extensions, M Language Tools and
+# VistA Compass, into it. -Help lists the options. Linux
 # and the Mac have their own scripts, install-linux.sh and install-mac.sh.
 #
 # Run with iex, it runs in your own session: it stops with an error, never
@@ -19,6 +21,7 @@
         [string]$Dir,
         [switch]$NoModifyPath,
         [string]$From,
+        [switch]$NoVSCode,
         [switch]$Help
     )
     $ErrorActionPreference = 'Stop'
@@ -40,6 +43,8 @@ Options, given after the script block when the script comes from the web:
   -From WHERE     install from WHERE, a folder holding a release's Windows
                   zip and its SHA256SUMS, or a web address serving them,
                   instead of downloading from GitHub
+  -NoVSCode       leave VS Code alone: do not install the toolkit's
+                  VS Code extensions into it
   -Help           print this and stop
 '@
 
@@ -178,6 +183,52 @@ Options, given after the script block when the script comes from the web:
         Get-Command "$prog.exe" -CommandType Application -All -ErrorAction SilentlyContinue |
             Where-Object { -not (Test-Under (Split-Path -Parent $_.Source)) } |
             ForEach-Object { Say "Note: another $prog is on your Path, at $($_.Source). The toolkit's folder comes before it." }
+    }
+
+    # The toolkit's two VS Code extensions, from its vscode folder (releases
+    # from 0.1.6), installed with VS Code's own code.cmd, found where its
+    # installers put it: the user installer under %LOCALAPPDATA%, the system
+    # one under %ProgramFiles%. Never on Path, where a code may be another
+    # editor's. M Language Tools goes first: VistA Compass depends on it.
+    # --force makes VS Code hold this release's extensions even when it had
+    # newer ones. A failure here leaves the toolkit installed: it is said,
+    # with the way to install by hand, and the script carries on.
+    if (-not $NoVSCode) {
+        $vsixDir = Join-Path $dest 'vscode'
+        $byHand = "in VS Code, use the Extensions view's ... menu, Install from VSIX..., on the two files in $vsixDir, m-language-tools.vsix first"
+        $exts = @('m-language-tools.vsix', 'vista-compass.vsix')
+        $places = @()
+        if ($env:LOCALAPPDATA) { $places += Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\bin\code.cmd' }
+        if ($env:ProgramFiles) { $places += Join-Path $env:ProgramFiles 'Microsoft VS Code\bin\code.cmd' }
+        $code = $places | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+        if (@($exts | Where-Object { -not (Test-Path -LiteralPath (Join-Path $vsixDir $_) -PathType Leaf) }).Count -gt 0) {
+            Say "Release $release carries no VS Code extensions (they are in releases from 0.1.6): VS Code was left alone."
+        } elseif (-not $code) {
+            Say 'VS Code was not found where its installers put it, so its extensions were not installed.'
+            Say "Install VS Code, then run this script again; or, $byHand."
+        } else {
+            # code.cmd writes its refusals to stderr, which Windows
+            # PowerShell would turn into an error that stops the script.
+            function Install-Extension([string]$vsix) {
+                $ErrorActionPreference = 'Continue'
+                $said = & $code --install-extension $vsix --force 2>&1 | Out-String
+                [pscustomobject]@{ Ok = ($LASTEXITCODE -eq 0); Said = $said.Trim() }
+            }
+            $failed = $false
+            foreach ($ext in $exts) {
+                $r = Install-Extension (Join-Path $vsixDir $ext)
+                if (-not $r.Ok) {
+                    Say "VS Code could not install ${ext}: $($r.Said)"
+                    $failed = $true
+                    break
+                }
+            }
+            if ($failed) {
+                Say "The toolkit is installed. To add the extensions, run this script again, or, $byHand."
+            } else {
+                Say 'Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window).'
+            }
+        }
     }
 
     Say ''

@@ -261,6 +261,8 @@ EOF
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
+	say "  In VS Code:  choose $name once with each of these, from Ctrl+Shift+P:"
+	say "               M: Choose Instance, and VistA Compass: Choose the VistA…"
 }
 
 # setup_rest NAME BASE READY TOOLKIT_SCRIPT VERSION PORT installs the toolkit
@@ -357,7 +359,9 @@ EOF
 
 	# Step 8, the developer's copy. One already there is left as it is,
 	# whatever has been done to it. `m instance create` gives the tools the
-	# name; the instance list is ~/.config/m/instances.toml.
+	# name; the instance list is ~/.config/m/instances.toml. `v profile
+	# create` marks the instance as a VistA in the same file: VistA Compass
+	# offers only the instances a profile names. It needs no sign-on.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 	else
@@ -365,6 +369,8 @@ EOF
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
+	v profile inspect "$name" >/dev/null 2>&1 ||
+		v profile create "$name"
 	wait_for "$name"
 	# Prove it works: a line of M run on the copy, then the engine's health.
 	m engine exec --instance "$name" 'write "hello from VistA",!'

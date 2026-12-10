@@ -73,7 +73,8 @@ what it is about to install, then does it:
    copy of vehu in a container of its own, with the commands the
    toolkit's start page uses, stops it cleanly, and saves it.
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
-   names it to the tools, and says hello from it.
+   names it to the tools, gives it a `v` profile, which marks it as a
+   VistA so that VistA Compass offers it, and says hello from it.
 6. **`vista-fresh`,** a few lines in `~/.bashrc`.
 
 You can run the script again at any time. Each step already done is left
@@ -141,10 +142,12 @@ stopped them.
 
 ## Your editor
 
-In VS Code, open the Extensions view, choose
-**… → Install from VSIX…**, and install the toolkit's two extensions
-from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`
-and `vista-compass.vsix`.
+When VS Code's `code` is on your `PATH`, the setup installed the toolkit's
+two extensions, M Language Tools and VistA Compass, into it. If VS Code
+was not there yet, install it and run the setup again, or, in VS Code,
+open the Extensions view, choose **… → Install from VSIX…**, and install
+them from `~/vista-forge-toolkit/current/vscode/`:
+`m-language-tools.vsix` first, then `vista-compass.vsix`.
 
 ## The RPC Broker
 
@@ -158,7 +161,8 @@ a Windows program and not part of this setup.
 In a terminal:
 
 ```bash
-docker rm -f myvista && m instance remove myvista
+docker rm -f myvista && v profile remove myvista
+m instance remove myvista
 docker rmi vehu-dev:ready worldvista/vehu@sha256:191e9615961bededc55fe8bee15dfe3f92f7fd35e8c0376ff120790787ba61d5
 rm -r ~/vista-forge-toolkit ~/data/vista-forge/run-lock
 rmdir ~/data/vista-forge ~/data
@@ -169,6 +173,6 @@ above it only if nothing else is in them. Then delete the toolkit's
 lines from `~/.bashrc`: the `PATH` line under
 `# The vista-forge toolkit`, and the `vista-fresh` function under
 `# vista-forge: vista-fresh`. Copies made with `vista-fresh NAME` are
-removed as `myvista` is. If the script installed Docker,
+removed as `myvista` is, without the `v profile` line. If the script installed Docker,
 `sudo apt-get remove docker.io` removes it, and
 `sudo gpasswd -d $USER docker` takes you out of its group.

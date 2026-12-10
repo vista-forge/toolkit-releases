@@ -90,7 +90,8 @@ those falls short. It lists what it is about to install, then does it:
    copy of vehu in a container of its own, with the commands the
    toolkit's start page uses, stops it cleanly, and saves it.
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
-   names it to the tools, and says hello from it.
+   names it to the tools, gives it a `v` profile, which marks it as a
+   VistA so that VistA Compass offers it, and says hello from it.
 6. **`vista-fresh`,** a few lines in `~/.bashrc`.
 
 You can run the script again at any time. Each step already done is left
@@ -157,7 +158,9 @@ stopped them.
 
 ## Your editor
 
-In VS Code, run **WSL: Connect to WSL** from the command palette
+The setup leaves VS Code alone: VS Code runs on Windows, and the
+extensions belong in its WSL window, so you add them there yourself. In
+VS Code, run **WSL: Connect to WSL** from the command palette
 (Ctrl+Shift+P). In that window, open the Extensions view, choose
 **… → Install from VSIX…**, and install the toolkit's two extensions
 from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`

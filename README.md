@@ -106,7 +106,10 @@ newest release's Windows zip and `SHA256SUMS`, checks the zip against its
 checksum, unpacks it, and puts its folder first on your `Path`, in the
 window it ran in and in every window opened after. A later release takes
 the earlier one's place on `Path`. It keeps names such as `%USERPROFILE%`
-in your `Path` as they were.
+in your `Path` as they were. When VS Code is installed, for you or for
+everyone on the machine, it then installs the two VS Code extensions into
+it, M Language Tools first; without VS Code it says so, and running it
+again after installing VS Code adds them.
 
 By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
@@ -159,7 +162,12 @@ The script, [`install-linux.sh`](install-linux.sh), downloads the newest
 release's Linux archive and `SHA256SUMS`, checks the archive against its
 checksum, unpacks it, and adds a line to `~/.bashrc` that puts the toolkit
 on your `PATH` (`~/.zshrc` if your shell is zsh; with another shell it
-prints the line to add).
+prints the line to add). When VS Code's `code` is on your `PATH`, as VS
+Code's own packages put it, it then installs the two VS Code extensions
+into it, M Language Tools first; without it, it says so, and running it
+again after installing VS Code adds them. In WSL it leaves VS Code alone
+and says how to add them in VS Code's WSL window. If VS Code is open,
+reload its window afterwards.
 
 By hand, setting `V` to the newest release's version:
 
@@ -192,11 +200,11 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 - `--from DIR`: install from a folder holding a release's archive for your
   platform and its `SHA256SUMS`, already downloaded, instead of
   downloading them.
-- `--no-vscode`, the Mac script only: leave VS Code alone, without
-  installing the extensions into it.
+- `--no-vscode`: leave VS Code alone, without installing the extensions
+  into it.
 
-The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath` and
-`-From`, after the script block:
+The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
+`-From` and `-NoVSCode`, after the script block:
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.11
