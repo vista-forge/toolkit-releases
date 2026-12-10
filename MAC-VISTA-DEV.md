@@ -1,0 +1,210 @@
+# VistA development on a Mac
+
+> **Tested on one Mac.** The script on this page has been run from start
+> to finish, with the toolkit's 0.1.11 release, on a Mac with an M1 and
+> 8 GB of memory and Docker Desktop: it set up the toolkit and the
+> disposable VistA, and a second run left it all as it was. The first
+> steps and `vista-fresh` below were run there too, and MSL's test suites
+> passed on the copy. Not yet tried: a Mac with nothing downloaded at all
+> (part of the download was already in Docker there), Colima or another
+> Docker in place of Docker Desktop, a restart of the Mac, and CPRS
+> reaching the copy's broker port. If a step fails for you, the script
+> stops with that step's own message, and running it again carries on
+> from there.
+
+This page sets up a VistA development machine on your own Mac with Apple
+Silicon. You install Docker Desktop yourself, and VS Code if you want
+it. Then one script, run in Terminal, does the rest:
+
+- **The vista-forge toolkit,** `m` and `v`, from its Mac release.
+- **A VistA that runs on your Mac's own processor.** The public
+  `worldvista/vehu` image is built for Intel and AMD alone, so the
+  script builds an Apple Silicon image from it on your Mac: vehu's
+  database and routines, unchanged, on YottaDB's own build for Apple
+  Silicon. It needs no emulation.
+- **A disposable VistA,** that image with MSL, its native helpers and
+  VSL already installed. It is saved once as the image `vehu-dev:ready`,
+  and you work on a copy of it, the container and instance `myvista`.
+  When you break it, `vista-fresh` throws the copy away and starts a
+  clean one.
+
+## System requirements
+
+- **A Mac with Apple Silicon** (M1 or later). An Intel Mac will not
+  work.
+- **8 GB of memory** or more. Docker Desktop gives its Linux half of it
+  by default, 4 GB on an 8 GB Mac, and that is enough.
+- **About 40 GB free on the Mac's disk.** On the Mac it was tested on,
+  the two images and the copy took about 13 GB inside Docker, and
+  Docker's build cache kept at least 11 GB more. The script stops if
+  there is less than 40 GB free.
+- **Administrator rights once,** to install Docker Desktop.
+- **An internet connection.** The script downloads about 1.7 GB of
+  images.
+
+## What you install yourself
+
+### 1. Docker Desktop (required)
+
+Download **Docker Desktop for Mac with Apple Silicon** from
+<https://www.docker.com/products/docker-desktop/>, install it, and start
+it once, so that it finishes setting itself up. The script needs it
+running.
+
+Docker Desktop is free for personal use, education, non-commercial open
+source projects and small businesses (fewer than 250 employees and less
+than $10 million a year in revenue). Other organisations need a paid
+Docker subscription for it.
+
+To have your VistA copies start whenever you sign in to the Mac, turn on
+**Start Docker Desktop when you sign in to your computer** in Docker
+Desktop's **Settings → General**.
+
+### 2. VS Code (recommended)
+
+Install [VS Code](https://code.visualstudio.com). The toolkit's own two
+VS Code extensions are installed after the script, below.
+
+## Run the setup script
+
+In Terminal, as your own user:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+```
+
+Keep the Mac on power with its lid open until it finishes: the script
+keeps it from sleeping by itself, but closing the lid sleeps it anyway.
+
+The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), first
+checks that it is on a Mac with Apple Silicon, with Docker running and
+enough free space. It changes nothing if one of those falls short. It
+lists what it is about to install, then does it:
+
+1. **The toolkit,** with its Mac install script, unchanged, into
+   `~/vista-forge-toolkit/current`. It adds a line to `~/.zshrc` that
+   puts the toolkit on your `PATH` (`~/.bash_profile` if your shell is
+   bash).
+2. **`vehu-dev:arm`,** vehu's VistA for Apple Silicon. Docker downloads
+   `worldvista/vehu` (its build of 18 November 2026, which runs YottaDB
+   r2.06) and YottaDB's `yottadb/yottadb-debian:r2.06`, copies vehu's
+   database and routines onto the second, and YottaDB checks the whole
+   database before the image is saved. On the test Mac the whole script
+   took 12 minutes, with part of the download already there.
+3. **`vehu-dev:ready`.** It installs MSL, its native helpers and VSL on a
+   copy of `vehu-dev:arm` in a container of its own, with the commands
+   the toolkit's start page uses, stops it cleanly, and saves it.
+4. **`vista-fresh`,** a few lines in `~/.zshrc` (or `~/.bash_profile`).
+5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
+   names it to the tools, and says hello from it.
+
+You can run the script again at any time. Each step already done is left
+as it is, so after a failure, running it again carries on from there.
+
+Options go after `| bash -s --`:
+
+- `--version V`: install toolkit release `V`, such as `0.1.11`, instead
+  of the newest.
+- `--name NAME`: call your VistA copy `NAME` instead of `myvista`.
+- `--port N`: publish its RPC Broker on port `N` instead of `9430`,
+  when another program on your Mac already uses `9430`.
+- `--help`: print the options and stop.
+
+## First steps
+
+Open a new Terminal window, so that the toolkit is on your `PATH`. Then:
+
+```bash
+m engine status --instance myvista
+m engine exec --instance myvista 'write "hello",!'
+v db rows 19 --max 3 --instance myvista
+```
+
+These show your VistA and its engine, run a line of M on it, and read
+the first three entries of its OPTION file through VSL.
+
+To run MSL's own test suites on your copy:
+
+```bash
+cd ~/vista-forge-toolkit/current/m-stdlib/tests
+m test --instance myvista *TST.m
+```
+
+From here, the toolkit's own `README.md`, in
+`~/vista-forge-toolkit/current`, and the start page lead on: a first
+program written test-first, the worked examples, and shipping your work
+as a KIDS build. Skip the start page's steps that install MSL and VSL:
+your copy already has them.
+
+The first time a VistA routine runs on a new copy, YottaDB compiles it
+for Apple Silicon, so the first run of anything is a little slower than
+the next. A copy's start-up log (`docker logs myvista`) says
+`/usr/sbin/sshd: No such file or directory`: vehu's start script also
+starts an ssh server, which this image leaves out, and the two passwords
+the log prints are for that server's accounts.
+
+## A disposable VistA
+
+Your copy, `myvista`, is yours to break. Nothing you do to it changes
+`vehu-dev:ready`.
+
+| To | Type in Terminal |
+|---|---|
+| Throw `myvista` away and start a clean copy | `vista-fresh` |
+| Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
+| Throw `scratch` away for good | `docker rm -f scratch && m instance remove scratch` |
+| Stop or start a copy | `m engine down --instance myvista`, `m engine up --instance myvista` |
+| Save a copy as it is now, to start from later | `m engine down --instance myvista && docker commit myvista vehu-dev:mine && m engine up --instance myvista` |
+
+`vista-fresh` starts a copy from `vehu-dev:ready`. It is a few lines in
+your `~/.zshrc`, so you can read it or change which image it starts
+from. A new copy takes a little while to answer after it starts;
+`m instance check myvista` tells you when it does. Each copy uses a few
+GB of disk once you have worked on it, and gives them back when it is
+thrown away.
+
+Copies start again by themselves whenever Docker Desktop starts, unless
+you stopped them.
+
+## Your editor
+
+In VS Code, open the Extensions view, choose **… → Install from
+VSIX…**, and install the toolkit's two extensions from
+`~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix` and
+`vista-compass.vsix`. In the file chooser, Cmd+Shift+G lets you type
+that folder's path.
+
+## CPRS
+
+Your copy `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`
+(or the port you gave `--port`), on the Mac. CPRS is a Windows program
+and is not part of this setup. The sign-ons of vehu's demo people are in
+WorldVistA's documentation for the image.
+
+## Disk space and memory
+
+Docker Desktop keeps its images and containers in one file on the Mac's
+disk, and its **Settings → Resources** sets how much memory and disk its
+Linux may use. Space Docker frees comes back to the Mac's disk. Once the
+setup has finished, `docker builder prune -a` empties Docker's build
+cache, at least 11 GB after this setup. It empties all of it, not only
+this setup's part, and building `vehu-dev:arm` again later downloads its
+images again.
+
+## Taking it all away
+
+In Terminal:
+
+```bash
+docker rm -f myvista && m instance remove myvista
+docker rmi vehu-dev:ready vehu-dev:arm
+docker builder prune -a
+rm -r ~/vista-forge-toolkit
+```
+
+Then delete the toolkit's lines from `~/.zshrc` (or `~/.bash_profile`):
+the `PATH` line under `# The vista-forge toolkit`, and the `vista-fresh`
+function under `# vista-forge: vista-fresh`. Copies made with
+`vista-fresh NAME` are removed as `myvista` is. Docker Desktop stays
+installed; to remove it, use **Troubleshoot → Uninstall** in Docker
+Desktop, then move it from Applications to the Bin.

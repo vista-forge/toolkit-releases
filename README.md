@@ -101,6 +101,11 @@ shell's `killed`. If the archive came through a browser, install it with
 the script's `--from` option, below, which removes the mark, or run
 `xattr -dr com.apple.quarantine .` once inside the unpacked folder.
 
+For a whole VistA development machine on a Mac with Apple Silicon
+(Docker Desktop, the toolkit, and a disposable VistA built for the Mac's
+own processor), see [VistA development on a Mac](MAC-VISTA-DEV.md): you
+install Docker Desktop, and one script in Terminal sets up the rest.
+
 ### Windows (Intel or AMD)
 
 For a whole VistA development machine on Windows 11 (Ubuntu in WSL2,
@@ -208,8 +213,9 @@ is not affected.
 The `worldvista/vehu` image is built for Linux on Intel or AMD alone. On a
 Mac, the tools were tested against VistAs on another machine: a YottaDB
 VistA in Docker there, reached with `DOCKER_HOST=ssh://…`, and an IRIS
-VistA at its web address. Running that image in Docker on the Mac itself
-has not been tested.
+VistA at its web address. On the Mac itself, they were tested against
+the Apple Silicon image that
+[VistA development on a Mac](MAC-VISTA-DEV.md) builds from it.
 
 On Windows, the tools were tested against an IRIS VistA at its web
 address alone. The YottaDB route, which needs Docker, has not been tested
