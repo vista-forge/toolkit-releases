@@ -28,6 +28,7 @@ your own to develop on.
 - [A whole VistA development machine](#a-whole-vista-development-machine)
   - [Full VistA on a Mac (Apple Silicon)](#full-vista-on-a-mac-apple-silicon)
   - [Full VistA on Windows 11 (WSL)](#full-vista-on-windows-11-wsl)
+  - [Full VistA on Linux (Intel or AMD)](#full-vista-on-linux-intel-or-amd)
 - [What you need](#what-you-need)
 - [Where to start](#where-to-start)
 - [Licence and source](#licence-and-source)
@@ -208,10 +209,11 @@ installed, or is installed and not running.
 One script installs the toolkit and a disposable VistA: the public
 `worldvista/vehu`, with MSL and VSL already installed, saved once as an
 image, and a copy of it to work on. When you break the copy, `vista-fresh`
-replaces it with a clean one in seconds. You install Docker yourself
-first; the script installs the toolkit, so there is no need to install
-it separately. Both scripts use the same build of `worldvista/vehu`,
-named by its digest. Each page says what you need, what the script does,
+replaces it with a clean one in seconds. On a Mac you install Docker
+Desktop yourself first; on Windows and Linux the script installs Docker
+if it is not there. The script installs the toolkit, so there is no need
+to install it separately. All three scripts use the same build of
+`worldvista/vehu`, named by its digest. Each page says what you need, what the script does,
 how to take it all away, and what was and was not tried.
 
 ### Full VistA on a Mac (Apple Silicon)
@@ -242,6 +244,21 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/s
 It installs Docker in Ubuntu as well. It has been run from start to
 finish in an Ubuntu 24.04 virtual machine standing in for WSL, but not
 yet in WSL on a Windows machine.
+
+### Full VistA on Linux (Intel or AMD)
+
+The page: [VistA development on Linux](LINUX-VISTA-DEV.md). You need
+Linux on Intel or AMD, 8 GB of memory, about 30 GB free where Docker
+keeps its images, and either Docker already running or Ubuntu or Debian,
+for the script to install it. Then, in a terminal:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
+```
+
+It has been run from start to finish on a new Ubuntu 24.04 virtual
+machine with no Docker, but not yet on one where Docker was already
+installed.
 
 ## What you need
 

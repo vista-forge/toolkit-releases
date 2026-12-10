@@ -336,13 +336,13 @@ setup_rest() {
 	# there). Inside the text written, \$ is a dollar sign kept for when the
 	# function runs; a bare $name, $ready or $port is filled in now. Copies
 	# are started with --restart unless-stopped, so they come back by
-	# themselves when Ubuntu starts, unless the developer stopped them.
+	# themselves when Docker starts, unless the developer stopped them.
 	if ! grep -q '^# vista-forge: vista-fresh' "$HOME/.bashrc" 2>/dev/null; then
 		cat >>"$HOME/.bashrc" <<EOF
 
 # vista-forge: vista-fresh [NAME] throws the VistA copy NAME ($name if not
 # given) away and starts a clean one from $ready. Only $name publishes its
-# RPC Broker to Windows, on 127.0.0.1 port $port.
+# RPC Broker, on 127.0.0.1 port $port.
 vista-fresh() {
 	local n=\${1:-$name} ports=
 	[ "\$n" = $name ] && ports="-p 127.0.0.1:$port:9430"

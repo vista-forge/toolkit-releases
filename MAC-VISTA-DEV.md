@@ -199,10 +199,13 @@ In Terminal:
 docker rm -f myvista && m instance remove myvista
 docker rmi vehu-dev:ready vehu-dev:arm
 docker builder prune -a
-rm -r ~/vista-forge-toolkit
+rm -r ~/vista-forge-toolkit ~/data/vista-forge/run-lock
+rmdir ~/data/vista-forge ~/data
 ```
 
-Then delete the toolkit's lines from `~/.zshrc` (or `~/.bash_profile`):
+`run-lock` holds the tools' lock files; `rmdir` removes the folders
+above it only if nothing else is in them. Then delete the toolkit's
+lines from `~/.zshrc` (or `~/.bash_profile`):
 the `PATH` line under `# The vista-forge toolkit`, and the `vista-fresh`
 function under `# vista-forge: vista-fresh`. Copies made with
 `vista-fresh NAME` are removed as `myvista` is. Docker Desktop stays
