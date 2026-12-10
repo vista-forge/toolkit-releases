@@ -38,8 +38,9 @@
 #      SHA256SUMS, unpacks it into ~/vista-forge-toolkit/<version>, points
 #      ~/vista-forge-toolkit/current at it and puts that on the PATH in
 #      ~/.bashrc.
-#   5. The public worldvista/vehu image from Docker Hub: a VistA on
-#      YottaDB, about 9 GB once unpacked. This is the long step.
+#   5. The public worldvista/vehu image from Docker Hub, its build of
+#      2026-11-18, named by its digest: a VistA on YottaDB, about 9 GB
+#      once unpacked. This is the long step.
 #   6. The image vehu-dev:ready, made once: vehu with MSL (the M standard
 #      library), its native helpers and VSL (the VistA side of the `v`
 #      commands) installed, using the same commands as the toolkit's start
@@ -115,7 +116,11 @@ main() {
 	# one this script makes from it; NEED_GB is the free space it asks for.
 	local ME=setup-wsl-vista-dev.sh
 	local TOOLKIT_SCRIPT=https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh
-	local BASE=worldvista/vehu READY=vehu-dev:ready NEED_GB=30
+	# BASE is pinned to one build of vehu, the one this script was tested
+	# on (and the Mac's script too), so a new vehu never reaches a
+	# developer untested.
+	local BASE=worldvista/vehu@sha256:191e9615961bededc55fe8bee15dfe3f92f7fd35e8c0376ff120790787ba61d5
+	local READY=vehu-dev:ready NEED_GB=30
 	# The options' defaults. An empty version means the newest release.
 	local version='' name=myvista port=9430
 
@@ -205,7 +210,7 @@ EOF
 	say "This installs, in Ubuntu:"
 	say "  - Docker, from Ubuntu's own packages (docker.io), if it is not there"
 	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
-	say "  - the public image $BASE, about 9 GB once unpacked"
+	say "  - the public image worldvista/vehu (its build of 2026-11-18), about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
 	say "  - vista-fresh, a few lines in ~/.bashrc"
@@ -288,7 +293,7 @@ setup_rest() {
 
 	# Step 5, the public image, downloaded once.
 	if ! docker image inspect "$base" >/dev/null 2>&1; then
-		say "Downloading $base, about 9 GB once unpacked: this is the long step."
+		say "Downloading worldvista/vehu, about 9 GB once unpacked: this is the long step."
 		docker pull "$base"
 	fi
 

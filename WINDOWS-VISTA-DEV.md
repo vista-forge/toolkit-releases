@@ -21,7 +21,7 @@ want it, VS Code. Then one script, run inside Ubuntu, does the rest:
   alone, not Docker Desktop.
 - **The vista-forge toolkit,** `m` and `v`, from its Linux release.
 - **A disposable VistA,** made from the public `worldvista/vehu` image
-  with MSL, its native helpers and VSL already installed. It is saved
+  (its build of 18 November 2026, the one the script was tested on) with MSL, its native helpers and VSL already installed. It is saved
   once as the image `vehu-dev:ready`, and you work on a copy of it, the
   container and instance `myvista`. When you break it, `vista-fresh`
   throws the copy away and starts a clean one.
