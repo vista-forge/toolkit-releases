@@ -34,7 +34,9 @@
 #      toolkit's own install-mac.sh, which checks the download against
 #      SHA256SUMS, unpacks it into ~/vista-forge-toolkit/<version>, points
 #      ~/vista-forge-toolkit/current at it and puts that on the PATH in
-#      the shell's start-up file.
+#      the shell's start-up file. When VS Code is installed, that script
+#      also installs the toolkit's two VS Code extensions into it, M
+#      Language Tools and VistA Compass.
 #   4. The image vehu-dev:arm, made once: the public worldvista/vehu image's
 #      VistA moved onto YottaDB for Apple Silicon. worldvista/vehu is built
 #      for Intel and AMD alone; its build of 2026-11-18 runs YottaDB r2.06,
@@ -54,8 +56,9 @@
 #      copy away and starts a clean one from vehu-dev:ready.
 #   7. The developer's own copy, the container and instance myvista,
 #      started from vehu-dev:ready with its RPC Broker published on
-#      127.0.0.1:9430. It then says hello from VistA and checks the
-#      engine's health.
+#      127.0.0.1:9430, and given a `v` profile, which marks it as a
+#      VistA, so that VistA Compass offers it. It then says hello from
+#      VistA and checks the engine's health.
 #
 # Every step looks first for what it would make and leaves it alone if it
 # is already there, so after a failure, running the line again carries on
@@ -213,6 +216,7 @@ EOF
 	say "  - in Docker, the public images worldvista/vehu (its build of 2026-11-18) and $YDB"
 	say "  - the image $BASE: vehu's VistA on YottaDB for Apple Silicon"
 	say "  - the image $READY: $BASE with MSL, its native helpers and VSL"
+	say "  - in VS Code, if it is installed, the toolkit's extensions M Language Tools and VistA Compass"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
 	if [ -n "$rc" ]; then
 		say "  - vista-fresh, a few lines in $rc"
@@ -371,7 +375,9 @@ EOF
 
 	# Step 7, the developer's copy. One already there is left as it is,
 	# whatever has been done to it. `m instance create` gives the tools the
-	# name; the instance list is ~/.config/m/instances.toml.
+	# name; the instance list is ~/.config/m/instances.toml. `v profile
+	# create` marks the instance as a VistA in the same file: VistA Compass
+	# offers only the instances a profile names. It needs no sign-on.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 	else
@@ -379,6 +385,8 @@ EOF
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
+	v profile inspect "$name" >/dev/null 2>&1 ||
+		v profile create "$name"
 	wait_for "$name"
 	# Prove it works: a line of M run on the copy, then the engine's health.
 	m engine exec --instance "$name" 'write "hello from VistA",!'
@@ -392,6 +400,8 @@ EOF
 	say "  Your VistA:  m engine status --instance $name"
 	[ -z "$rc" ] || say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
+	say "  In VS Code:  choose $name once with each of these, from Cmd+Shift+P:"
+	say "               M: Choose Instance, and VistA Compass: Choose the VistA…"
 }
 
 # Everything above only defines functions; this line runs the script. It is

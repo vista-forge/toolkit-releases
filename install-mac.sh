@@ -6,7 +6,9 @@
 # It downloads the newest release's Mac archive and SHA256SUMS, checks the
 # archive against its checksum, unpacks it into ~/vista-forge-toolkit/<version>,
 # points ~/vista-forge-toolkit/current at that folder, and puts `current` on
-# your PATH in your shell's start-up file. `sh -s -- --help` lists the options.
+# your PATH in your shell's start-up file. When VS Code is installed, it then
+# installs the toolkit's two VS Code extensions, M Language Tools and VistA
+# Compass, into it. `sh -s -- --help` lists the options.
 # Linux has its own script, install-linux.sh. Downloading with curl, as here,
 # leaves no quarantine mark, so macOS runs the programs, which Apple has not
 # signed; the mark is also cleared from a folder given with --from.
@@ -27,6 +29,8 @@ Options (after `| sh -s --` when the script is piped):
                      line that puts the toolkit on your PATH
   --from DIR         install from DIR, a folder holding a release's Mac
                      archive and its SHA256SUMS, instead of downloading
+  --no-vscode        leave VS Code alone: do not install the toolkit's
+                     VS Code extensions into it
   --help             print this and stop
 EOF
 }
@@ -37,7 +41,7 @@ die() {
 	exit 1
 }
 
-version='' dir=$HOME/vista-forge-toolkit modify_path=1 from=''
+version='' dir=$HOME/vista-forge-toolkit modify_path=1 from='' vscode=1
 while [ $# -gt 0 ]; do
 	case $1 in
 	--version)
@@ -57,6 +61,10 @@ while [ $# -gt 0 ]; do
 		;;
 	--no-modify-path)
 		modify_path=0
+		shift
+		;;
+	--no-vscode)
+		vscode=0
 		shift
 		;;
 	-h | --help)
@@ -182,6 +190,46 @@ elif ! docker info </dev/null >/dev/null 2>&1; then
 	0.0.* | 0.1.[0-8]) say "Docker is installed but not running. Start it before using m and v: the YottaDB route needs it, and with $release so does a VistA on IRIS." ;;
 	*) say "Docker is installed but not running. The YottaDB route needs it running; a VistA on IRIS does not." ;;
 	esac
+fi
+
+# The toolkit's two VS Code extensions, from its vscode/ folder (releases
+# from 0.1.6), installed with VS Code's own `code` program. VS Code is
+# looked for where macOS keeps an app, the person's ~/Applications and then
+# /Applications, never on PATH, where a `code` may be another editor's.
+# M Language Tools goes first: VistA Compass depends on it. --force makes
+# VS Code hold this release's extensions even when it had newer ones. A
+# failure here leaves the toolkit installed: it is said, with the way to
+# install by hand, and the script carries on.
+vsix_dir=$bin/vscode
+if [ $vscode = 1 ]; then
+	code=''
+	for app in "$HOME/Applications" /Applications; do
+		cand="$app/Visual Studio Code.app/Contents/Resources/app/bin/code"
+		if [ -x "$cand" ]; then
+			code=$cand
+			break
+		fi
+	done
+	if [ ! -f "$vsix_dir/m-language-tools.vsix" ] || [ ! -f "$vsix_dir/vista-compass.vsix" ]; then
+		say "Release $release carries no VS Code extensions (they are in releases from 0.1.6): VS Code was left alone."
+	elif [ -z "$code" ]; then
+		say "VS Code was not found in Applications, so its extensions were not installed."
+		say "Install VS Code, then run this script again; or, in VS Code, use Extensions → … → Install from VSIX… on the two files in $vsix_dir."
+	else
+		failed=''
+		for ext in m-language-tools.vsix vista-compass.vsix; do
+			if ! out=$("$code" --install-extension "$vsix_dir/$ext" --force </dev/null 2>&1); then
+				say "VS Code could not install $ext: $out"
+				failed=1
+				break
+			fi
+		done
+		if [ -n "$failed" ]; then
+			say "The toolkit is installed. To add the extensions, run this script again, or, in VS Code, use Extensions → … → Install from VSIX… on the two files in $vsix_dir, m-language-tools.vsix first."
+		else
+			say "Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window)."
+		fi
+	fi
 fi
 
 say ""

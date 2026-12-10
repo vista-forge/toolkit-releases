@@ -8,7 +8,11 @@
 > passed on the copy. Not yet tried: a Mac with nothing downloaded at all
 > (part of the download was already in Docker there), Colima or another
 > Docker in place of Docker Desktop, a restart of the Mac, and CPRS
-> reaching the copy's broker port. If a step fails for you, the script
+> reaching the copy's broker port. Added since, on 10 December 2026:
+> installing the two VS Code extensions, and the `v` profile that lets
+> VistA Compass offer your copy. Both were run on the same Mac, already
+> set up, but VS Code's window was not looked at afterwards. If a step
+> fails for you, the script
 > stops with that step's own message, and running it again carries on
 > from there.
 
@@ -16,7 +20,9 @@ This page sets up a VistA development machine on your own Mac with Apple
 Silicon. You install Docker Desktop yourself, and VS Code if you want
 it. Then one script, run in Terminal, does the rest:
 
-- **The vista-forge toolkit,** `m` and `v`, from its Mac release.
+- **The vista-forge toolkit,** `m` and `v`, from its Mac release, and,
+  when VS Code is installed, its two VS Code extensions, M Language
+  Tools and VistA Compass.
 - **A VistA that runs on your Mac's own processor.** The public
   `worldvista/vehu` image is built for Intel and AMD alone, so the
   script builds an Apple Silicon image from it on your Mac: vehu's
@@ -62,8 +68,10 @@ Desktop's **Settings → General**.
 
 ### 2. VS Code (recommended)
 
-Install [VS Code](https://code.visualstudio.com). The toolkit's own two
-VS Code extensions are installed after the script, below.
+Install [VS Code](https://code.visualstudio.com) before you run the
+script, in Applications (or your own Applications folder), and start it
+once. The script installs the toolkit's two VS Code extensions into it.
+If you install VS Code later, run the script again: it adds them then.
 
 ## Run the setup script
 
@@ -84,7 +92,9 @@ lists what it is about to install, then does it:
 1. **The toolkit,** with its Mac install script, unchanged, into
    `~/vista-forge-toolkit/current`. It adds a line to `~/.zshrc` that
    puts the toolkit on your `PATH` (`~/.bash_profile` if your shell is
-   bash).
+   bash). When VS Code is installed, it installs the toolkit's VS Code
+   extensions into it, M Language Tools and then VistA Compass, which
+   needs it.
 2. **`vehu-dev:arm`,** vehu's VistA for Apple Silicon. Docker downloads
    `worldvista/vehu` (its build of 18 November 2026, which runs YottaDB
    r2.06) and YottaDB's `yottadb/yottadb-debian:r2.06`, copies vehu's
@@ -96,7 +106,8 @@ lists what it is about to install, then does it:
    the toolkit's start page uses, stops it cleanly, and saves it.
 4. **`vista-fresh`,** a few lines in `~/.zshrc` (or `~/.bash_profile`).
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
-   names it to the tools, and says hello from it.
+   names it to the tools, gives it a `v` profile, which marks it as a
+   VistA so that VistA Compass offers it, and says hello from it.
 
 You can run the script again at any time. Each step already done is left
 as it is, so after a failure, running it again carries on from there.
@@ -168,11 +179,24 @@ you stopped them.
 
 ## Your editor
 
-In VS Code, open the Extensions view, choose **… → Install from
-VSIX…**, and install the toolkit's two extensions from
-`~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix` and
-`vista-compass.vsix`. In the file chooser, Cmd+Shift+G lets you type
-that folder's path.
+The script installed M Language Tools and VistA Compass in VS Code,
+if VS Code was there; it says so near its start. If VS Code was open,
+reload its window (**Developer: Reload Window**). Then open the folder
+you will work in, and choose your copy once in each, from the command
+palette (Cmd+Shift+P):
+
+- **M: Choose Instance**, then `myvista`: tests, coverage and running
+  code in M Language Tools use it. The choice is kept for that folder.
+- **VistA Compass: Choose the VistA…**, then `myvista`: Compass builds
+  its tables from it the first time. The choice is kept on this Mac.
+
+Both are also a click on their items in the status bar. If the script
+said VS Code was not found, install VS Code and run the script again;
+or install the two extensions by hand: in the Extensions view, choose
+**… → Install from VSIX…** and install, from
+`~/vista-forge-toolkit/current/vscode/`, `m-language-tools.vsix` and
+then `vista-compass.vsix`. In the file chooser, Cmd+Shift+G lets you
+type that folder's path.
 
 ## CPRS
 
@@ -196,7 +220,8 @@ images again.
 In Terminal:
 
 ```bash
-docker rm -f myvista && m instance remove myvista
+docker rm -f myvista && v profile remove myvista
+m instance remove myvista
 docker rmi vehu-dev:ready vehu-dev:arm
 docker builder prune -a
 rm -r ~/vista-forge-toolkit ~/data/vista-forge/run-lock
@@ -208,6 +233,8 @@ above it only if nothing else is in them. Then delete the toolkit's
 lines from `~/.zshrc` (or `~/.bash_profile`):
 the `PATH` line under `# The vista-forge toolkit`, and the `vista-fresh`
 function under `# vista-forge: vista-fresh`. Copies made with
-`vista-fresh NAME` are removed as `myvista` is. Docker Desktop stays
+`vista-fresh NAME` are removed as `myvista` is, without the `v profile`
+line. The VS Code extensions are uninstalled in VS Code's Extensions
+view. Docker Desktop stays
 installed; to remove it, use **Troubleshoot → Uninstall** in Docker
 Desktop, then move it from Applications to the Bin.

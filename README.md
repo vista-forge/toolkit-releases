@@ -63,7 +63,11 @@ The script, [`install-mac.sh`](install-mac.sh), downloads the newest
 release's Mac archive and `SHA256SUMS`, checks the archive against its
 checksum, unpacks it, and adds a line to `~/.zshrc` that puts the toolkit
 on your `PATH` (`~/.bash_profile` if your shell is bash; with another
-shell it prints the line to add).
+shell it prints the line to add). When VS Code is installed, in
+Applications or your own Applications folder, it then installs the two VS
+Code extensions into it, M Language Tools first; without VS Code it says
+so, and running it again after installing VS Code adds them. If VS Code is
+open, reload its window afterwards.
 
 By hand, setting `V` to the newest release's version:
 
@@ -188,6 +192,8 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 - `--from DIR`: install from a folder holding a release's archive for your
   platform and its `SHA256SUMS`, already downloaded, instead of
   downloading them.
+- `--no-vscode`, the Mac script only: leave VS Code alone, without
+  installing the extensions into it.
 
 The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath` and
 `-From`, after the script block:
