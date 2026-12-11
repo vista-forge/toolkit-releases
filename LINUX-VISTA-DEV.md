@@ -9,8 +9,9 @@
 > after a restart, and the steps for taking it all away were followed.
 > Not yet tried: a machine where Docker was already installed, another
 > distribution, `sudo` asking for your password (it did not ask on that
-> machine), and CPRS reaching the copy's broker port. If a step fails for
-> you, the script stops with that step's own message, and running it
+> machine), CPRS reaching the copy's broker port, and the way forward
+> after a newer release (removing the copies and `vehu-dev:ready`, then
+> running the script again). If a step fails for you, the script stops with that step's own message, and running it
 > again carries on from there.
 
 This page sets up a VistA development machine on your own Linux machine
@@ -82,6 +83,24 @@ what it is about to install, then does it:
 You can run the script again at any time. Each step already done is left
 as it is, so after a failure, running it again carries on from there.
 
+A run with a newer release changes the toolkit: the `m` and `v` programs
+are the newer release's. It leaves the image `vehu-dev:ready` and every
+copy started from it, `myvista` and any made with `vista-fresh NAME`, as
+they are, with the earlier release's MSL and VSL on them. To have the
+newer release's MSL and VSL, remove the copies and the image, then run
+the script again. It finds the vehu image, builds `vehu-dev:ready` with
+the newer release's MSL and VSL, and starts a new `myvista`; the
+instance and the profile are still there:
+
+```bash
+docker rm -f myvista
+docker rmi vehu-dev:ready
+```
+
+Add a `docker rm -f NAME` line for each other copy. What a copy held goes
+with it: to keep one, save it as an image first, with the last row of the
+table under "A disposable VistA".
+
 Options go after `| bash -s --`:
 
 - `--version V`: install toolkit release `V`, such as `0.1.11`, instead
@@ -145,11 +164,15 @@ stopped them.
 ## Your editor
 
 When VS Code's `code` is on your `PATH`, the setup installed the toolkit's
-two extensions, M Language Tools and VistA Compass, into it. If VS Code
-was not there yet, install it and run the setup again, or, in VS Code,
-open the Extensions view, choose **… → Install from VSIX…**, and install
-them from `~/vista-forge-toolkit/current/vscode/`:
-`m-language-tools.vsix` first, then `vista-compass.vsix`.
+extensions, M Language Tools and VistA Compass, and from release 0.1.14
+VistA Atlas, into it. If VS Code was not there yet, install it and run
+the setup again, or, in VS Code, open the Extensions view, choose
+**… → Install from VSIX…**, and install them from
+`~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix` first,
+then `vista-compass.vsix`, then `vista-atlas.vsix` if it is there.
+VistA Atlas shows the VA's manuals: run **VistA Atlas: Open Navigator**
+from the command palette; the first time, it downloads the manuals index,
+one file of 111,903,477 bytes.
 
 M Language Tools runs tests, coverage and code on the default instance,
 `myvista`, with nothing to choose. Choose your copy once in Compass:

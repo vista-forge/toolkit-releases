@@ -8,7 +8,9 @@
 > steps and the disposable VistA commands below were run there too, and
 > the VistA copy started again by itself after a restart. Not yet tried:
 > WSL itself, `sudo` asking for a password (that machine's user needed
-> none), and Windows reaching the VistA copy's broker port. If a step
+> none), Windows reaching the VistA copy's broker port, and the way
+> forward after a newer release (removing the copies and
+> `vehu-dev:ready`, then running the script again). If a step
 > fails for you, the script stops with that step's own message, and
 > running it again carries on from there. The top of the script says
 > step by step what it does, why, and how it was tested.
@@ -63,8 +65,8 @@ Start menu, or type `wsl -d Ubuntu-24.04` in PowerShell.
 ### 2. VS Code (recommended)
 
 Install [VS Code](https://code.visualstudio.com) on Windows, then its
-**WSL** extension from the Extensions view. The toolkit's own two VS
-Code extensions are installed after the script, below.
+**WSL** extension from the Extensions view. The toolkit's own VS Code
+extensions are installed after the script, below.
 
 ## Run the setup script
 
@@ -98,6 +100,24 @@ those falls short. It lists what it is about to install, then does it:
 
 You can run the script again at any time. Each step already done is left
 as it is, so after a failure, running it again carries on from there.
+
+A run with a newer release changes the toolkit: the `m` and `v` programs
+are the newer release's. It leaves the image `vehu-dev:ready` and every
+copy started from it, `myvista` and any made with `vista-fresh NAME`, as
+they are, with the earlier release's MSL and VSL on them. To have the
+newer release's MSL and VSL, remove the copies and the image, then run
+the script again in Ubuntu. It finds the vehu image, builds `vehu-dev:ready` with
+the newer release's MSL and VSL, and starts a new `myvista`; the
+instance and the profile are still there:
+
+```bash
+docker rm -f myvista
+docker rmi vehu-dev:ready
+```
+
+Add a `docker rm -f NAME` line for each other copy. What a copy held goes
+with it: to keep one, save it as an image first, with the last row of the
+table under "A disposable VistA".
 
 Options go after `| bash -s --`:
 
@@ -164,10 +184,14 @@ The setup leaves VS Code alone: VS Code runs on Windows, and the
 extensions belong in its WSL window, so you add them there yourself. In
 VS Code, run **WSL: Connect to WSL** from the command palette
 (Ctrl+Shift+P). In that window, open the Extensions view, choose
-**… → Install from VSIX…**, and install the toolkit's two extensions
-from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`
-and `vista-compass.vsix`. Open your work folder in that same window:
-your files stay in Ubuntu, and so do the tools that read them.
+**… → Install from VSIX…**, and install the toolkit's extensions
+from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`,
+then `vista-compass.vsix`, then `vista-atlas.vsix` if it is there (from
+release 0.1.14). VistA Atlas shows the VA's manuals: run **VistA Atlas:
+Open Navigator** from the command palette; the first time, it downloads
+the manuals index, one file of 111,903,477 bytes. Open your work folder in
+that same window: your files stay in Ubuntu, and so do the tools that read
+them.
 
 M Language Tools runs tests, coverage and code on the default instance,
 `myvista`, with nothing to choose. Choose your copy once in Compass:

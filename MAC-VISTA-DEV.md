@@ -7,8 +7,10 @@
 > steps and `vista-fresh` below were run there too, and MSL's test suites
 > passed on the copy. Not yet tried: a Mac with nothing downloaded at all
 > (part of the download was already in Docker there), Colima or another
-> Docker in place of Docker Desktop, a restart of the Mac, and CPRS
-> reaching the copy's broker port. Added since, on 10 December 2026:
+> Docker in place of Docker Desktop, a restart of the Mac, CPRS
+> reaching the copy's broker port, and the way forward after a newer
+> release (removing the copies and `vehu-dev:ready`, then running the
+> script again). Added since, on 10 December 2026:
 > installing the two VS Code extensions, and the `v` profile that lets
 > VistA Compass offer your copy. Both were run on the same Mac, already
 > set up, but VS Code's window was not looked at afterwards. If a step
@@ -21,8 +23,9 @@ Silicon. You install Docker Desktop yourself, and VS Code if you want
 it. Then one script, run in Terminal, does the rest:
 
 - **The vista-forge toolkit,** `m` and `v`, from its Mac release, and,
-  when VS Code is installed, its two VS Code extensions, M Language
-  Tools and VistA Compass.
+  when VS Code is installed, its VS Code extensions, M Language Tools and
+  VistA Compass, and from release 0.1.14 VistA Atlas, which shows the
+  VA's manuals.
 - **A VistA that runs on your Mac's own processor.** The public
   `worldvista/vehu` image is built for Intel and AMD alone, so the
   script builds an Apple Silicon image from it on your Mac: vehu's
@@ -70,7 +73,7 @@ Desktop's **Settings → General**.
 
 Install [VS Code](https://code.visualstudio.com) before you run the
 script, in Applications (or your own Applications folder), and start it
-once. The script installs the toolkit's two VS Code extensions into it.
+once. The script installs the toolkit's VS Code extensions into it.
 If you install VS Code later, run the script again: it adds them then.
 
 ## Run the setup script
@@ -94,7 +97,7 @@ lists what it is about to install, then does it:
    puts the toolkit on your `PATH` (`~/.bash_profile` if your shell is
    bash). When VS Code is installed, it installs the toolkit's VS Code
    extensions into it, M Language Tools and then VistA Compass, which
-   needs it.
+   needs it, and from release 0.1.14 VistA Atlas.
 2. **`vehu-dev:arm`,** vehu's VistA for Apple Silicon. Docker downloads
    `worldvista/vehu` (its build of 18 November 2026, which runs YottaDB
    r2.06) and YottaDB's `yottadb/yottadb-debian:r2.06`, copies vehu's
@@ -113,6 +116,24 @@ lists what it is about to install, then does it:
 
 You can run the script again at any time. Each step already done is left
 as it is, so after a failure, running it again carries on from there.
+
+A run with a newer release changes the toolkit: the `m` and `v` programs
+are the newer release's. It leaves the image `vehu-dev:ready` and every
+copy started from it, `myvista` and any made with `vista-fresh NAME`, as
+they are, with the earlier release's MSL and VSL on them. To have the
+newer release's MSL and VSL, remove the copies and the image, then run
+the script again in Terminal. It finds `vehu-dev:arm`, builds `vehu-dev:ready` with
+the newer release's MSL and VSL, and starts a new `myvista`; the
+instance and the profile are still there:
+
+```bash
+docker rm -f myvista
+docker rmi vehu-dev:ready
+```
+
+Add a `docker rm -f NAME` line for each other copy. What a copy held goes
+with it: to keep one, save it as an image first, with the last row of the
+table under "A disposable VistA".
 
 Options go after `| bash -s --`:
 
@@ -181,8 +202,9 @@ you stopped them.
 
 ## Your editor
 
-The script installed M Language Tools and VistA Compass in VS Code,
-if VS Code was there; it says so near its start. If VS Code was open,
+The script installed M Language Tools and VistA Compass in VS Code
+(and VistA Atlas, from release 0.1.14), if VS Code was there; it says so
+near its start. If VS Code was open,
 reload its window (**Developer: Reload Window**). Then open the folder
 you will work in. M Language Tools runs tests, coverage and code on the
 default instance, `myvista`, with nothing to choose; to use another
@@ -190,12 +212,14 @@ instance in a folder, run **M: Choose Instance** from the command palette
 (Cmd+Shift+P). Choose your copy once in Compass: **VistA Compass: Choose
 the VistA…**, then `myvista`. Compass builds its tables from it the first
 time, and the choice is kept on this Mac. Both are also a click on their
-items in the status bar. If the script
-said VS Code was not found, install VS Code and run the script again;
-or install the two extensions by hand: in the Extensions view, choose
+items in the status bar. VistA Atlas, where the release carries it, opens
+from the command palette with **VistA Atlas: Open Navigator**; the first
+time, it downloads the manuals index, one file of 111,903,477 bytes. If
+the script said VS Code was not found, install VS Code and run the script
+again; or install the extensions by hand: in the Extensions view, choose
 **… → Install from VSIX…** and install, from
-`~/vista-forge-toolkit/current/vscode/`, `m-language-tools.vsix` and
-then `vista-compass.vsix`. In the file chooser, Cmd+Shift+G lets you
+`~/vista-forge-toolkit/current/vscode/`, `m-language-tools.vsix`, then
+`vista-compass.vsix`, then, if it is there, `vista-atlas.vsix`. In the file chooser, Cmd+Shift+G lets you
 type that folder's path.
 
 ## CPRS

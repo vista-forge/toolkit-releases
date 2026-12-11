@@ -35,8 +35,9 @@
 #      SHA256SUMS, unpacks it into ~/vista-forge-toolkit/<version>, points
 #      ~/vista-forge-toolkit/current at it and puts that on the PATH in
 #      the shell's start-up file. When VS Code is installed, that script
-#      also installs the toolkit's two VS Code extensions into it, M
-#      Language Tools and VistA Compass.
+#      also installs the toolkit's three VS Code extensions into it, M
+#      Language Tools, VistA Compass and VistA Atlas (the last only when
+#      the release carries it).
 #   4. The image vehu-dev:arm, made once: the public worldvista/vehu image's
 #      VistA moved onto YottaDB for Apple Silicon. worldvista/vehu is built
 #      for Intel and AMD alone; its build of 2026-11-18 runs YottaDB r2.06,

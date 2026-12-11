@@ -7,8 +7,8 @@
 # archive against its checksum, unpacks it into ~/vista-forge-toolkit/<version>,
 # points ~/vista-forge-toolkit/current at that folder, and puts `current` on
 # your PATH in your shell's start-up file. When VS Code's `code` is on PATH,
-# it then installs the toolkit's two VS Code extensions, M Language Tools and
-# VistA Compass, into it; in WSL it says how to add them instead.
+# it then installs the toolkit's VS Code extensions, M Language Tools, VistA
+# Compass and (from 0.1.14) VistA Atlas, into it; in WSL it says how to add them instead.
 # `sh -s -- --help` lists the options. The Mac has its own script,
 # install-mac.sh.
 set -eu
@@ -195,17 +195,25 @@ elif ! docker info </dev/null >/dev/null 2>&1; then
 	esac
 fi
 
-# The toolkit's two VS Code extensions, from its vscode/ folder (releases
-# from 0.1.6), installed with VS Code's own `code` program, found on PATH,
+# The toolkit's VS Code extensions, from its vscode/ folder (two in releases
+# from 0.1.6, VistA Atlas the third from 0.1.14), installed with VS Code's own `code` program, found on PATH,
 # where VS Code's packages put it (/usr/bin/code, /snap/bin/code). M
-# Language Tools goes first: VistA Compass depends on it. --force makes
+# Language Tools goes first: VistA Compass depends on it; VistA Atlas is
+# third and, as the script is served for every release, only when the
+# release carries it. --force makes
 # VS Code hold this release's extensions even when it had newer ones. A
 # failure here leaves the toolkit installed: it is said, with the way to
 # install by hand, and the script carries on. In WSL a `code` on PATH is
 # Windows' VS Code, and where it would put an extension is unmeasured, so
 # the script says how to add them in VS Code's WSL window instead.
 vsix_dir=$bin/vscode
-by_hand="in VS Code, use Extensions → … → Install from VSIX… on the two files in $vsix_dir, m-language-tools.vsix first"
+atlas=''
+files_word=two
+if [ -f "$vsix_dir/vista-atlas.vsix" ]; then
+	atlas=vista-atlas.vsix
+	files_word=three
+fi
+by_hand="in VS Code, use Extensions → … → Install from VSIX… on the $files_word files in $vsix_dir, m-language-tools.vsix first"
 # WSL's kernels name Microsoft in their release: WSL2's 6.6.87.2-microsoft-standard-WSL2.
 wsl=0
 case $(uname -r) in *[Mm]icrosoft*) wsl=1 ;; esac
@@ -219,7 +227,7 @@ if [ $vscode = 1 ]; then
 		say "Install VS Code, then run this script again; or, $by_hand."
 	else
 		failed=''
-		for ext in m-language-tools.vsix vista-compass.vsix; do
+		for ext in m-language-tools.vsix vista-compass.vsix $atlas; do
 			if ! out=$("$code" --install-extension "$vsix_dir/$ext" --force </dev/null 2>&1); then
 				say "VS Code could not install $ext: $out"
 				failed=1
@@ -228,6 +236,8 @@ if [ $vscode = 1 ]; then
 		done
 		if [ -n "$failed" ]; then
 			say "The toolkit is installed. To add the extensions, run this script again, or, $by_hand."
+		elif [ -n "$atlas" ]; then
+			say "Installed M Language Tools, VistA Compass and VistA Atlas in VS Code. If VS Code is open, reload its window (Developer: Reload Window)."
 		else
 			say "Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window)."
 		fi

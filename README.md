@@ -10,8 +10,9 @@ download:
   run on the VistA, both as KIDS builds;
 - worked examples, from a first program written test-first to an
   application shipped as a KIDS build;
-- from 0.1.6, two VS Code extensions as `.vsix` files in `vscode/`: M
-  Language Tools and VistA Compass;
+- from 0.1.6, VS Code extensions as `.vsix` files in `vscode/`: M Language
+  Tools and VistA Compass, and from 0.1.14 VistA Atlas, which shows the
+  VA's manuals in VS Code;
 - `AGENTS.md`, a page written for an AI assistant working with you.
 
 Install the toolkit alone, to work against a VistA you already have; or
@@ -51,7 +52,7 @@ point `~/vista-forge-toolkit/current` at it, and put `current` on your
 `Path`. Then open a new terminal, run
 `m --version` and `v --version`, and read the `README.md` in the folder
 the toolkit was put in, which says what you need besides the download,
-how to install the two VS Code extensions, and where to start.
+how to install the VS Code extensions, and where to start.
 
 ### Toolkit on a Mac (Apple Silicon)
 
@@ -64,15 +65,15 @@ release's Mac archive and `SHA256SUMS`, checks the archive against its
 checksum, unpacks it, and adds a line to `~/.zshrc` that puts the toolkit
 on your `PATH` (`~/.bash_profile` if your shell is bash; with another
 shell it prints the line to add). When VS Code is installed, in
-Applications or your own Applications folder, it then installs the two VS
-Code extensions into it, M Language Tools first; without VS Code it says
-so, and running it again after installing VS Code adds them. If VS Code is
+Applications or your own Applications folder, it then installs the VS Code
+extensions into it, M Language Tools first; without VS Code it says so, and
+running it again after installing VS Code adds them. If VS Code is
 open, reload its window afterwards.
 
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.13
+V=0.1.14
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -107,15 +108,15 @@ checksum, unpacks it, and puts its folder first on your `Path`, in the
 window it ran in and in every window opened after. A later release takes
 the earlier one's place on `Path`. It keeps names such as `%USERPROFILE%`
 in your `Path` as they were. When VS Code is installed, for you or for
-everyone on the machine, it then installs the two VS Code extensions into
-it, M Language Tools first; without VS Code it says so, and running it
+everyone on the machine, it then installs the VS Code extensions into it,
+M Language Tools first; without VS Code it says so, and running it
 again after installing VS Code adds them.
 
 By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
 
 ```powershell
-$V = '0.1.13'
+$V = '0.1.14'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-forge-toolkit"
@@ -163,8 +164,8 @@ release's Linux archive and `SHA256SUMS`, checks the archive against its
 checksum, unpacks it, and adds a line to `~/.bashrc` that puts the toolkit
 on your `PATH` (`~/.zshrc` if your shell is zsh; with another shell it
 prints the line to add). When VS Code's `code` is on your `PATH`, as VS
-Code's own packages put it, it then installs the two VS Code extensions
-into it, M Language Tools first; without it, it says so, and running it
+Code's own packages put it, it then installs the VS Code extensions into
+it, M Language Tools first; without it, it says so, and running it
 again after installing VS Code adds them. In WSL it leaves VS Code alone
 and says how to add them in VS Code's WSL window. If VS Code is open,
 reload its window afterwards.
@@ -172,7 +173,7 @@ reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.13
+V=0.1.14
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -190,7 +191,7 @@ The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, wri
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.13
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.14
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -207,7 +208,7 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 `-From` and `-NoVSCode`, after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.13
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.14
 ```
 
 Its `-From` also takes a web address serving the two files.
@@ -319,7 +320,8 @@ The programs are licensed under the GNU Affero General Public License,
 version 3 or later, or a commercial licence: see [LICENSE](LICENSE) and
 [NOTICE](NOTICE). Their source is available on request: open an issue.
 M Language Tools is licensed as the programs are; VistA Compass is under
-the MIT licence, in the download's `licenses/vista-compass/`.
+the MIT licence, in the download's `licenses/vista-compass/`, and so is
+VistA Atlas (from 0.1.14), in `licenses/vista-atlas/`.
 
 ## Questions and problems
 

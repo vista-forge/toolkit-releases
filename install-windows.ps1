@@ -7,8 +7,8 @@
 # zip against its checksum, unpacks it into
 # %LOCALAPPDATA%\vista-forge-toolkit\<version>, and puts that folder on your
 # Path, in this window and in every new one. When VS Code is installed, it
-# then installs the toolkit's two VS Code extensions, M Language Tools and
-# VistA Compass, into it. -Help lists the options. Linux
+# then installs the toolkit's VS Code extensions, M Language Tools, VistA
+# Compass and (from 0.1.14) VistA Atlas, into it. -Help lists the options. Linux
 # and the Mac have their own scripts, install-linux.sh and install-mac.sh.
 #
 # Run with iex, it runs in your own session: it stops with an error, never
@@ -185,23 +185,30 @@ Options, given after the script block when the script comes from the web:
             ForEach-Object { Say "Note: another $prog is on your Path, at $($_.Source). The toolkit's folder comes before it." }
     }
 
-    # The toolkit's two VS Code extensions, from its vscode folder (releases
-    # from 0.1.6), installed with VS Code's own code.cmd, found where its
+    # The toolkit's VS Code extensions, from its vscode folder (two in releases
+    # from 0.1.6, VistA Atlas the third from 0.1.14), installed with VS Code's own code.cmd, found where its
     # installers put it: the user installer under %LOCALAPPDATA%, the system
     # one under %ProgramFiles%. Never on Path, where a code may be another
-    # editor's. M Language Tools goes first: VistA Compass depends on it.
-    # --force makes VS Code hold this release's extensions even when it had
+    # editor's. M Language Tools goes first: VistA Compass depends on it;
+    # VistA Atlas is third and, as the script is served for every release,
+    # only when the release carries it. --force makes VS Code hold this release's extensions even when it had
     # newer ones. A failure here leaves the toolkit installed: it is said,
     # with the way to install by hand, and the script carries on.
     if (-not $NoVSCode) {
         $vsixDir = Join-Path $dest 'vscode'
-        $byHand = "in VS Code, use the Extensions view's ... menu, Install from VSIX..., on the two files in $vsixDir, m-language-tools.vsix first"
-        $exts = @('m-language-tools.vsix', 'vista-compass.vsix')
+        $required = @('m-language-tools.vsix', 'vista-compass.vsix')
+        $exts = $required
+        $filesWord = 'two'
+        if (Test-Path -LiteralPath (Join-Path $vsixDir 'vista-atlas.vsix') -PathType Leaf) {
+            $exts += 'vista-atlas.vsix'
+            $filesWord = 'three'
+        }
+        $byHand = "in VS Code, use the Extensions view's ... menu, Install from VSIX..., on the $filesWord files in $vsixDir, m-language-tools.vsix first"
         $places = @()
         if ($env:LOCALAPPDATA) { $places += Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\bin\code.cmd' }
         if ($env:ProgramFiles) { $places += Join-Path $env:ProgramFiles 'Microsoft VS Code\bin\code.cmd' }
         $code = $places | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-        if (@($exts | Where-Object { -not (Test-Path -LiteralPath (Join-Path $vsixDir $_) -PathType Leaf) }).Count -gt 0) {
+        if (@($required | Where-Object { -not (Test-Path -LiteralPath (Join-Path $vsixDir $_) -PathType Leaf) }).Count -gt 0) {
             Say "Release $release carries no VS Code extensions (they are in releases from 0.1.6): VS Code was left alone."
         } elseif (-not $code) {
             Say 'VS Code was not found where its installers put it, so its extensions were not installed.'
@@ -225,6 +232,8 @@ Options, given after the script block when the script comes from the web:
             }
             if ($failed) {
                 Say "The toolkit is installed. To add the extensions, run this script again, or, $byHand."
+            } elseif ($exts.Count -eq 3) {
+                Say 'Installed M Language Tools, VistA Compass and VistA Atlas in VS Code. If VS Code is open, reload its window (Developer: Reload Window).'
             } else {
                 Say 'Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window).'
             }
