@@ -74,8 +74,9 @@ what it is about to install, then does it:
    toolkit's start page uses, stops it cleanly, and saves it.
 5. **Your copy, `myvista`.** It starts the copy from `vehu-dev:ready`,
    names it to the tools, gives it a `v` profile, which marks it as a
-   VistA so that VistA Compass offers it, makes it the default instance
-   when none is saved, and says hello from it.
+   VistA so that VistA Compass offers it, and names the Broker and one
+   demonstration person in it, makes it the default instance when none
+   is saved, and says hello from it.
 6. **`vista-fresh`,** a few lines in `~/.bashrc`.
 
 You can run the script again at any time. Each step already done is left
@@ -161,6 +162,28 @@ Your copy `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`
 (or the port you gave `--port`), on this machine alone, never on the
 network it is on: vehu's demo people have well-known sign-ons. CPRS is
 a Windows program and not part of this setup.
+
+The setup's profile for `myvista` names the Broker address and one
+person, `ten`: the demonstration person VEHU,TEN. VEHU,TEN is not a
+programmer, so VistA checks what that person may call, as it would for a
+clinician. The profile holds no code, only the names of two variables,
+`VISTA_TEN_ACCESS` and `VISTA_TEN_VERIFY`. Set both in your own shell to
+VEHU,TEN's access and verify codes, which the copy's sign-on greeting
+lists; this prints it:
+
+```
+v db get 8989.3 1 --fields 240 --instance myvista
+```
+
+`v profile inspect myvista` shows what the profile holds. A copy made by
+an earlier release's setup has a profile without these; one line fills
+it (with the port you gave `--port`, if you gave one, in place of
+`9430`):
+
+```
+v profile update myvista --broker 127.0.0.1:9430 \
+  --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+```
 
 ## Taking it all away
 

@@ -321,7 +321,7 @@ setup_rest() {
 		say "Installing MSL, its native helpers and VSL: a few minutes."
 		(
 			cd "$tk"
-			v pkg install MSL.kids --instance "$b" --commit --auto-snapshot
+			v pkg install MSL.kids --instance "$b" --commit --auto-snapshot --register-package 'M STANDARD LIBRARY'
 			m callouts install --instance "$b" --source m-stdlib
 			v pkg install VSL.kids --instance "$b" --commit --auto-snapshot
 			v pkg verify MSL.kids --instance "$b"
@@ -361,7 +361,10 @@ EOF
 	# whatever has been done to it. `m instance create` gives the tools the
 	# name; the instance list is ~/.config/m/instances.toml. `v profile
 	# create` marks the instance as a VistA in the same file: VistA Compass
-	# offers only the instances a profile names. It needs no sign-on. With
+	# offers only the instances a profile names. It needs no sign-on. The
+	# profile names the Broker address published above and one person,
+	# `ten`, by the names of two variables the person sets in their own
+	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. With
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
@@ -373,7 +376,7 @@ EOF
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
 	v profile inspect "$name" >/dev/null 2>&1 ||
-		v profile create "$name"
+		v profile create "$name" --broker "127.0.0.1:$port" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
 	m instance list -o json | grep '"default": true' >/dev/null ||
 		m instance use "$name"
 	wait_for "$name"
