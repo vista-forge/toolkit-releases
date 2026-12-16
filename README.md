@@ -24,6 +24,7 @@ your own to develop on.
 - [The toolkit alone](#the-toolkit-alone)
   - [Toolkit on a Mac (Apple Silicon)](#toolkit-on-a-mac-apple-silicon)
   - [Toolkit on Windows (Intel or AMD)](#toolkit-on-windows-intel-or-amd)
+    - [The first hour on Windows](#the-first-hour-on-windows)
   - [Toolkit on Linux (Intel or AMD)](#toolkit-on-linux-intel-or-amd)
   - [The scripts' options](#the-scripts-options)
 - [A whole VistA development machine](#a-whole-vista-development-machine)
@@ -73,7 +74,7 @@ open, reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.19
+V=0.1.20
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -116,7 +117,7 @@ By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
 
 ```powershell
-$V = '0.1.19'
+$V = '0.1.20'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-forge-toolkit"
@@ -141,11 +142,183 @@ $p = [Environment]::GetEnvironmentVariable('Path', 'User')
 [Environment]::SetEnvironmentVariable('Path', "$D\$V;$p", 'User')
 ```
 
-Open a new PowerShell window and run `m --version`. Installing a newer
-release the same way puts it beside this one and first on your `PATH`.
-The programs keep their instances and logins in `%AppData%\m\`. They are
-not signed. Before release they were run on Windows 10, version 1809, in
+Open a new PowerShell window and ask the toolkit its version:
+
+```powershell
+m --version
+```
+
+Installing a newer release the same way puts it beside this one and
+first on your `PATH`. The programs keep their instances and logins in
+`%AppData%\m\`. They are not signed. Before release they were run on Windows 10, version 1809, in
 Windows PowerShell 5.1, against an IRIS VistA at its web address.
+
+#### The first hour on Windows
+
+This takes you from the installed toolkit to the inner loop against an
+IRIS VistA reached by its web address: lint, tests and coverage on the
+VistA, then a KIDS build installed, verified and backed out, then a module
+of your own begun test-first. It was written from a run of toolkit 0.1.19
+on Windows 11, then followed as written by a person typing in PowerShell
+on Windows 11, against an IRIS VistA by its web address, and every
+command passed.
+
+Before the first command, have an IRIS VistA you can reach at its web
+address, and an account on it whose roles grant use of `%Development`
+and read and write on the VistA's database: that grant was measured as
+the smallest that carried the whole loop, the KIDS install and its
+back-out included. The whole VistA development machine further down
+gives you a VistA of your own on YottaDB, which this page does not
+cover.
+
+Type your own values in place of these:
+
+- `<name>`, the name you give the VistA here, and type after
+  `--instance` on every command that reaches it;
+- `<server>`, the VistA's web server and port, such as
+  `vista.example.org:52773`;
+- `<namespace>`, the IRIS namespace the VistA is in;
+- `<account>`, your IRIS account on that VistA.
+
+Name the VistA, by its web address:
+
+```powershell
+m instance create <name> --engine iris `
+    --url http://<server>/api/atelier/v1/ `
+    --login <name> --set namespace=<namespace>
+```
+
+PowerShell continues a line after a backtick, as here; paste the three
+lines as one command. Then store your account. It asks for the password,
+which is never given on the command line:
+
+```powershell
+m instance login set <name> --user <account>
+```
+
+Ask whether the VistA answers and what it holds:
+
+```powershell
+m engine status --instance <name>
+```
+
+Once per VistA, m-stdlib goes onto it as a KIDS build, because the tests
+report through its assertions. When `m engine status` already shows
+m-stdlib on the engine, as it did in the run, skip these two. Preview the
+install, which changes nothing:
+
+```powershell
+v pkg install m-stdlib --instance <name>
+```
+
+Install it. This changes the VistA, and needs an account that may write
+there:
+
+```powershell
+v pkg install m-stdlib --instance <name> --commit
+```
+
+Copy the `user-card` example out of the installed toolkit into a folder
+of your own, and go into it. Its own `README.md` says what it does:
+
+```powershell
+$T = Split-Path (Get-Command m.exe).Path
+Copy-Item -Recurse "$T\toolkit\examples\user-card" $HOME
+Set-Location $HOME\user-card
+```
+
+Lint it, with no engine:
+
+```powershell
+m lint --error-on=error src tests
+```
+
+Run its tests on the VistA. `m test` puts the suites and the routines
+under test on the engine, runs them, and takes them off again:
+
+```powershell
+m test --instance <name> tests
+```
+
+Each passing run of the example also says `tdd unproven`. That is not a
+failure: it means these tests were never seen failing, because the
+example comes with its code already written. A test is proven by running
+it with `m test --expect-red` before its code exists, which the last step
+here does.
+
+Measure the tests' line coverage, at least 85 percent:
+
+```powershell
+m coverage --instance <name> --min-percent=85 src tests
+```
+
+`m test` and `m coverage` are not on the screen a bare `m` shows;
+`m --help` lists every command.
+
+Build the KIDS file, with no engine:
+
+```powershell
+v pkg build kids\ZZCARD.build.json --src src `
+    --out ZZCARD.kids
+```
+
+Preview the install, which changes nothing:
+
+```powershell
+v pkg install ZZCARD.kids --instance <name>
+```
+
+Install it, keeping a copy of anything it overwrites. This changes the
+VistA:
+
+```powershell
+v pkg install ZZCARD.kids --instance <name> `
+    --commit --auto-snapshot
+```
+
+Check that every part of the build is there and matches:
+
+```powershell
+v pkg verify ZZCARD.kids --instance <name>
+```
+
+Back it out and read back that it is gone. This changes the VistA:
+
+```powershell
+v pkg uninstall ZZCARD.kids --instance <name> `
+    --commit --verify
+```
+
+Last, a module of your own. `m new` writes into the folder it runs in, so
+make the module's folder and go into it first:
+
+```powershell
+New-Item -ItemType Directory $HOME\zzloop | Out-Null
+Set-Location $HOME\zzloop
+```
+
+Make the module, a routine and its test, with no engine:
+
+```powershell
+m new ZZLOOP
+```
+
+See its test fail, which is recorded as the proof that it can:
+
+```powershell
+m test --expect-red --instance <name> tests
+```
+
+Then write the code in `src\ZZLOOP.m` and run the tests again until
+they pass:
+
+```powershell
+m test --instance <name> tests
+```
+
+The run used plain HTTP and the `_SYSTEM` account. It did not try HTTPS,
+another account, `m watch` or `m sync pull`. It did not run the m-stdlib
+install with `--commit`, because that VistA already held m-stdlib.
 
 ### Toolkit on Linux (Intel or AMD)
 
@@ -173,7 +346,7 @@ reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.19
+V=0.1.20
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -191,7 +364,7 @@ The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, wri
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.19
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.20
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -208,7 +381,7 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 `-From` and `-NoVSCode`, after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.19
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.20
 ```
 
 Its `-From` also takes a web address serving the two files.
@@ -256,9 +429,9 @@ Ubuntu, which you install yourself. Then, in Ubuntu:
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
 ```
 
-It installs Docker in Ubuntu as well. It has been run from start to
-finish in an Ubuntu 24.04 virtual machine standing in for WSL, but not
-yet in WSL on a Windows machine.
+It installs Docker in Ubuntu as well. It has been run in WSL on a
+Windows 11 laptop, with releases 0.1.18 and 0.1.19; the page says what
+was checked there and what was not.
 
 ### Full VistA on Linux (Intel or AMD)
 

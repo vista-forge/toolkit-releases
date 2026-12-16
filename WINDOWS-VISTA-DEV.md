@@ -1,19 +1,23 @@
 # VistA development on Windows
 
-> **Not yet run on Windows.** The script on this page has been run from
-> start to finish, with the toolkit's 0.1.10 release, in a new Ubuntu
-> 24.04 virtual machine standing in for WSL: it installed Docker, added
-> the user to the `docker` group, and set up the toolkit and the
-> disposable VistA, and a second run left it all as it was. The first
-> steps and the disposable VistA commands below were run there too, and
-> the VistA copy started again by itself after a restart. Not yet tried:
-> WSL itself, `sudo` asking for a password (that machine's user needed
-> none), Windows reaching the VistA copy's broker port, and the way
-> forward after a newer release (removing the copies and
-> `vehu-dev:ready`, then running the script again). If a step
-> fails for you, the script stops with that step's own message, and
-> running it again carries on from there. The top of the script says
-> step by step what it does, why, and how it was tested.
+> **Run on Windows 11.** The script on this page has been run in WSL2,
+> with Ubuntu 24.04, on a Windows 11 Pro laptop with 32 GB of memory:
+> first with the toolkit's 0.1.18 release and then with 0.1.19. It
+> installed Docker, with `sudo` asking for the Ubuntu password, and set
+> up the toolkit and the disposable VistA. On 15 December 2026, with
+> 0.1.19, the first steps below all worked there; MSL's 36 test suites
+> passed on `myvista` (8,227 assertions, none failed); a second run of
+> the script left everything as it was; `vista-fresh scratch` started a
+> second copy that answered, and it was thrown away again; after
+> `wsl --shutdown`, `myvista` started again by itself; and Windows
+> opened a connection to the copy's broker port. Not yet tried: VS
+> Code's WSL window and everything under "Working in VS Code", CPRS
+> signing on through that port, and the way forward after a newer
+> release (removing the copies and `vehu-dev:ready`, then running the
+> script again). If a step fails for you, the script stops with that
+> step's own message, and running it again carries on from there. The
+> top of the script says step by step what it does, why, and how it was
+> tested.
 
 This page sets up a VistA development machine on your own Windows 11
 laptop. You install two things yourself, WSL with Ubuntu and, if you
@@ -66,7 +70,8 @@ Start menu, or type `wsl -d Ubuntu-24.04` in PowerShell.
 
 Install [VS Code](https://code.visualstudio.com) on Windows, then its
 **WSL** extension from the Extensions view. The toolkit's own VS Code
-extensions are installed after the script, below.
+extensions are installed after the script, as
+[Working in VS Code](#working-in-vs-code) tells.
 
 ## Run the setup script
 
@@ -178,28 +183,160 @@ thrown away.
 Copies start again by themselves whenever Ubuntu starts, unless you
 stopped them.
 
-## Your editor
+## Working in VS Code
 
-The setup leaves VS Code alone: VS Code runs on Windows, and the
-extensions belong in its WSL window, so you add them there yourself. In
-VS Code, run **WSL: Connect to WSL** from the command palette
-(Ctrl+Shift+P). In that window, open the Extensions view, choose
-**… → Install from VSIX…**, and install the toolkit's extensions
-from `~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix`,
-then `vista-compass.vsix`, then `vista-atlas.vsix` if it is there (from
-release 0.1.14). VistA Atlas shows the VA's manuals: run **VistA Atlas:
-Open Navigator** from the command palette; the first time, it downloads
-the manuals index, one file of 111,903,477 bytes. Open your work folder in
-that same window: your files stay in Ubuntu, and so do the tools that read
-them.
+VS Code runs on Windows and works inside Ubuntu through its **WSL**
+extension. In a WSL window, everything except the window itself is in
+Ubuntu: the folder you open, the terminal, and the toolkit's extensions.
+`m`, `v` and your VistA copy are there too. The box at the bottom left
+of the window says which window you are in. It reads
+**WSL: Ubuntu-24.04** in a WSL window, and is empty in a plain Windows
+one. Everything below is done in a WSL window.
 
-M Language Tools runs tests, coverage and code on the default instance,
-`myvista`, with nothing to choose. Choose your copy once in Compass:
-**VistA Compass: Choose the VistA…** from the command palette
-(Ctrl+Shift+P), then `myvista`.
+### Once, after the setup script
 
-Keep your work under your Ubuntu home folder, not under `/mnt/c`. Files
-on the Windows drive are many times slower for Ubuntu to read.
+A WSL window that was open while the script ran cannot see the toolkit
+or the `docker` group yet. Close every VS Code window, then run this in
+PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+This stops Ubuntu. It starts again, and your VistA copy with it, the
+next time you open Ubuntu or a WSL window.
+
+### 1. Open a folder in a WSL window
+
+`m new`, in step 4, writes into the folder it runs in. So make a folder
+for your module first, then open it. In Ubuntu:
+
+```bash
+mkdir -p ~/zzhello
+cd ~/zzhello
+code .
+```
+
+`code .` opens the folder in a WSL window. The first time, VS Code
+spends a minute installing its server in Ubuntu. Or, from VS Code
+itself: run **WSL: Connect to WSL** from the command palette
+(Ctrl+Shift+P), then **File → Open Folder…**, then `~/zzhello`.
+
+### 2. Install the toolkit's extensions in that window
+
+Open the Extensions view (Ctrl+Shift+X) and choose
+**… → Install from VSIX…**. The file chooser shows Ubuntu's files.
+From `~/vista-forge-toolkit/current/vscode/`, install these, in this
+order:
+
+1. `m-language-tools.vsix`
+2. `vista-compass.vsix`, which needs the first
+3. `vista-atlas.vsix`, if it is there (from release 0.1.14)
+
+Do this once; every WSL window then has them. The Extensions view lists
+them under the WSL heading, not the local one. An extension installed
+in VS Code on Windows itself, for example by the toolkit's Windows
+install script, does not run in a WSL window. VS Code shows an
+**Install in WSL: Ubuntu-24.04** button beside it instead.
+
+### 3. Use the terminal
+
+**Terminal → New Terminal** (Ctrl+\`) opens bash in Ubuntu, in your
+folder. Every command on this page works there:
+
+```bash
+m engine status --instance myvista
+```
+
+### 4. Write a module test-first
+
+In the terminal, make a module: a routine, its test suite and a lint
+profile. This needs no engine:
+
+```bash
+m new ZZHELLO
+```
+
+That writes `src/ZZHELLO.m`, `tests/ZZHELLOTST.m` and `.m-cli.toml`.
+See the test fail first, which proves it can:
+
+```bash
+m test --expect-red --instance myvista tests
+```
+
+Then write the code in `src/ZZHELLO.m` and the real test cases in
+`tests/ZZHELLOTST.m`. Run the tests until they pass, in the terminal or
+from the Testing view (the flask icon in the left bar):
+
+```bash
+m test --instance myvista tests
+```
+
+### 5. What each extension gives you
+
+**M Language Tools** colours M files and shows the linter's findings as
+you type: the same findings `m lint` reports. It also formats and
+outlines routines. Its Testing view finds every `*TST.m` suite, runs it
+on your copy, and shows which lines each run covered. **M: Execute
+Selection on the Engine** runs the selected M lines. Everything runs on
+the default instance, `myvista`, with nothing to choose; to use another
+copy in a folder, run **M: Choose Instance**, or click the instance's
+name in the status bar.
+
+**VistA Compass** works on one VistA. Choose your copy once: run
+**VistA Compass: Choose the VistA…**, then pick `myvista`. The first
+time, Compass builds its tables from the copy, which takes a while. Its
+sidebar shows, beside the routine in front of you, what that routine
+calls and what calls it. It also shows every routine in the copy, the
+state of the tools, engines, MSL and VSL, and Compass's own pages,
+under Documentation.
+
+**VistA Atlas** shows the VA's manuals in VS Code. Run
+**VistA Atlas: Open Navigator**. The first time, it downloads the
+manuals index, one file of 111,903,477 bytes.
+
+### When VS Code cannot find `m`, or cannot reach Docker
+
+If M Language Tools or Compass says `m` is not on the path, or a run
+says permission was denied on Docker, the WSL window started before the
+script finished. Do "Once, after the setup script", above.
+
+If `m` is still not found, name the two programs in the window's
+settings. Run **Preferences: Open Remote Settings (JSON)
+(WSL: Ubuntu-24.04)** and add these two lines. Put your Ubuntu home
+folder in place of `/home/<you>`; `echo $HOME` prints it:
+
+```json
+{
+  "mLanguageTools.serverPath":
+    "/home/<you>/vista-forge-toolkit/current/m",
+  "vistaCompass.libraries.vPath":
+    "/home/<you>/vista-forge-toolkit/current/v"
+}
+```
+
+If a test run waits and then says the copy does not answer, ask `m`
+whether it is up:
+
+```bash
+m instance check myvista
+```
+
+### Your files, seen from Windows
+
+Keep your work under your Ubuntu home folder, not under `/mnt/c`: Ubuntu
+reads files on the Windows drive many times more slowly. Windows reaches
+Ubuntu's files too. In File Explorer, type
+`\\wsl.localhost\Ubuntu-24.04\home\<you>` in the address bar, with your
+Ubuntu user name in place of `<you>`. Or open the folder you are in from
+Ubuntu:
+
+```bash
+explorer.exe .
+```
+
+Use this to copy files in and out. Edit them in a WSL window, where the
+toolkit and its extensions are.
 
 ## CPRS
 

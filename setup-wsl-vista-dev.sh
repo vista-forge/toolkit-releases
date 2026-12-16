@@ -77,10 +77,16 @@
 #     download can never run half a script, and nothing the script starts
 #     can swallow the rest of it from the pipe.
 #
-# HOW IT WAS TESTED (2026-12-08, toolkit release 0.1.10)
+# HOW IT WAS TESTED (2026-12-08, toolkit release 0.1.10; in WSL 2026-12-15)
 #
-#   It has NOT yet been run in WSL on a Windows machine.
-#
+#   - In WSL2 with Ubuntu 24.04 on a Windows 11 Pro laptop (32 GB): run
+#     first with release 0.1.18, then 0.1.19; it installed Docker, with
+#     sudo asking for the Ubuntu password. On 2026-12-15, with 0.1.19,
+#     the page's first steps worked, MSL's 36 test suites passed (8227
+#     assertions, none failed), a second run left everything as it was,
+#     vista-fresh started a second copy that answered, myvista started
+#     again by itself after `wsl --shutdown`, and Windows opened a
+#     connection to the broker port on 127.0.0.1:9430.
 #   - `make check` in the toolkit repository runs it as far as its help and
 #     its refusals: outside WSL, as root, an unknown option, a bad name, a
 #     bad port (internal/install/wslsetup_test.go).
@@ -103,9 +109,9 @@
 #     results for the steps after Docker, plus a second copy started beside
 #     the first and the page's line that saves a copy as an image.
 #
-#   Not yet tried: WSL itself (its kernel, its systemd, a real drive C),
-#   sudo asking for a password (the test user needed none), and CPRS or
-#   anything else on Windows reaching the broker port.
+#   Not yet tried: CPRS or anything else on Windows signing on through
+#   the broker port, and a run after removing the copies and
+#   vehu-dev:ready to take a newer release's MSL and VSL.
 
 # main [OPTIONS]: the checks, Docker, and then setup_rest, below, for the
 # rest. Stops at the first command that fails (set -e), at an unset
@@ -321,11 +327,11 @@ setup_rest() {
 		say "Installing MSL, its native helpers and VSL: a few minutes."
 		(
 			cd "$tk"
-			v pkg install MSL.kids --instance "$b" --commit --auto-snapshot --register-package 'M STANDARD LIBRARY'
+			v pkg install m-stdlib --instance "$b" --commit --auto-snapshot --register-package 'M STANDARD LIBRARY'
 			m callouts install --instance "$b" --source m-stdlib
-			v pkg install VSL.kids --instance "$b" --commit --auto-snapshot
-			v pkg verify MSL.kids --instance "$b"
-			v pkg verify VSL.kids --instance "$b"
+			v pkg install v-stdlib --instance "$b" --commit --auto-snapshot
+			v pkg verify m-stdlib --instance "$b"
+			v pkg verify v-stdlib --instance "$b"
 		)
 		m engine down --instance "$b"
 		docker commit "$b" "$ready" >/dev/null

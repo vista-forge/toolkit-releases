@@ -333,11 +333,11 @@ EOF
 		say "Installing MSL, its native helpers and VSL: a minute or two."
 		(
 			cd "$tk"
-			v pkg install MSL.kids --instance "$b" --commit --auto-snapshot --register-package 'M STANDARD LIBRARY'
+			v pkg install m-stdlib --instance "$b" --commit --auto-snapshot --register-package 'M STANDARD LIBRARY'
 			m callouts install --instance "$b" --source m-stdlib
-			v pkg install VSL.kids --instance "$b" --commit --auto-snapshot
-			v pkg verify MSL.kids --instance "$b"
-			v pkg verify VSL.kids --instance "$b"
+			v pkg install v-stdlib --instance "$b" --commit --auto-snapshot
+			v pkg verify m-stdlib --instance "$b"
+			v pkg verify v-stdlib --instance "$b"
 		)
 		m engine down --instance "$b"
 		docker commit "$b" "$READY" >/dev/null
