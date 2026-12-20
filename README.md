@@ -74,7 +74,7 @@ open, reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.20
+V=0.1.21
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -117,7 +117,7 @@ By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
 
 ```powershell
-$V = '0.1.20'
+$V = '0.1.21'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-forge-toolkit"
@@ -195,6 +195,27 @@ which is never given on the command line:
 ```powershell
 m instance login set <name> --user <account>
 ```
+
+See every instance on this machine, one row each: whether its engine is
+up, whether it is protected, whether m-stdlib and v-stdlib are on it,
+and whether it is ready, with a note under the table on what to do about
+a row that is not. It changes nothing and signs nobody on:
+
+```powershell
+v profile check --all
+```
+
+Give the VistA a `v` profile. This is what connects VistA Compass to it:
+Compass offers an instance as a VistA only when a `v` profile names it,
+and without one its **Choose the VistA…** says the instance file *names
+no VistA*. The profile needs no sign-on for Compass:
+
+```powershell
+v profile create <name>
+```
+
+These two steps were added on 2026-12-16, after the run this page was
+written from; they were not part of it.
 
 Ask whether the VistA answers and what it holds:
 
@@ -346,7 +367,7 @@ reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.20
+V=0.1.21
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -364,7 +385,7 @@ The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, wri
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.20
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.21
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -381,7 +402,7 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 `-From` and `-NoVSCode`, after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.20
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.21
 ```
 
 Its `-From` also takes a web address serving the two files.

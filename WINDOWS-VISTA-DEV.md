@@ -136,7 +136,17 @@ Options go after `| bash -s --`:
 ## First steps
 
 Open a new Ubuntu window, so that the toolkit is on your `PATH` and you
-are in the `docker` group. Then:
+are in the `docker` group. Then see every instance the tools know, one
+row each: whether its engine is up, whether m-stdlib and v-stdlib are on
+it, and whether it is ready. It changes nothing and signs nobody on:
+
+```bash
+v profile check --all
+```
+
+`myvista` should be ready. The setup gave it the `v` profile that VistA
+Compass needs before it offers an instance; an instance you add yourself
+with `m instance create` needs one too, `v profile create NAME`.
 
 ```bash
 m engine status --instance myvista
