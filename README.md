@@ -74,7 +74,7 @@ open, reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.23
+V=0.1.24
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -117,7 +117,7 @@ By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
 
 ```powershell
-$V = '0.1.23'
+$V = '0.1.24'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-forge-toolkit"
@@ -150,8 +150,9 @@ m --version
 
 Installing a newer release the same way puts it beside this one and
 first on your `PATH`. The programs keep their instances and logins in
-`%AppData%\m\`. They are not signed. Before release they were run on Windows 10, version 1809, in
-Windows PowerShell 5.1, against an IRIS VistA at its web address.
+`%AppData%\m\`. They are not signed. Release 0.1.23's were run on
+Windows 11 before release, in Windows PowerShell 5.1, against an IRIS
+VistA at its web address; 0.1.24's were not run on Windows.
 
 #### The first hour on Windows
 
@@ -367,7 +368,7 @@ reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.23
+V=0.1.24
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -385,7 +386,7 @@ The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, wri
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.23
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.24
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -402,7 +403,7 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 `-From` and `-NoVSCode`, after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.23
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.24
 ```
 
 Its `-From` also takes a web address serving the two files.
