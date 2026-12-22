@@ -207,7 +207,7 @@ EOF
 	# Say what is about to be installed before installing any of it.
 	say "This installs, on this machine:"
 	[ $docker_ok = yes ] || say "  - Docker, from your distribution's own packages (docker.io), if it is not there"
-	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
+	say "  - the vista-forge toolkit, in ~/vista-toolkit"
 	say "  - in VS Code, if its code is on your PATH, the toolkit's extensions M Language Tools and VistA Compass"
 	say "  - the public image worldvista/vehu (its build of 2026-11-18), about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
@@ -261,7 +261,7 @@ EOF
 	say "Open a new terminal first (log out and in again if this script added you to the docker group)."
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
-	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
+	say "  The toolkit: ~/vista-toolkit/current, and its README.md"
 	say "  In VS Code:  choose $name once with VistA Compass: Choose the VistA…, from Ctrl+Shift+P."
 	say "               M Language Tools uses the default instance: $name, unless another was saved."
 }
@@ -272,7 +272,7 @@ EOF
 # needs as arguments.
 setup_rest() {
 	local name=$1 base=$2 ready=$3 toolkit_script=$4 version=$5 port=$6
-	local tk=$HOME/vista-forge-toolkit/current
+	local tk=$HOME/vista-toolkit/current
 
 	# wait_for INSTANCE: until its engine answers, for up to three minutes.
 	# A VistA container takes a little while to start its database.

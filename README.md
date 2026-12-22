@@ -46,10 +46,10 @@ Apple Silicon (`darwin_arm64`), and Windows on Intel or AMD
 and 0.1.4 and earlier for Linux alone.
 
 Each platform has a one-line install and the same steps by hand. On
-Linux and the Mac they put the toolkit in `~/vista-forge-toolkit/<version>`,
-point `~/vista-forge-toolkit/current` at it, and put `current` on your
+Linux and the Mac they put the toolkit in `~/vista-toolkit/<version>`,
+point `~/vista-toolkit/current` at it, and put `current` on your
 `PATH`. On Windows they put it in
-`%LOCALAPPDATA%\vista-forge-toolkit\<version>` and put that folder on your
+`%LOCALAPPDATA%\vista-toolkit\<version>` and put that folder on your
 `Path`. Then open a new terminal, run
 `m --version` and `v --version`, and read the `README.md` in the folder
 the toolkit was put in, which says what you need besides the download,
@@ -76,14 +76,14 @@ By hand, setting `V` to the newest release's version:
 ```
 V=0.1.24
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
-mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
+mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
 curl -fLO $U/SHA256SUMS
 shasum -a 256 -c --ignore-missing SHA256SUMS
 tar xzf vista-forge-toolkit_${V}_darwin_arm64.tar.gz
 mv vista-forge-toolkit-$V-darwin-arm64 $V && ln -sfn $V current
 rm vista-forge-toolkit_${V}_darwin_arm64.tar.gz SHA256SUMS
-echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.zshrc
+echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.zshrc
 ```
 
 **On a Mac, download with `curl`, as both of these do, not in a web
@@ -107,7 +107,7 @@ The script, [`install-windows.ps1`](install-windows.ps1), downloads the
 newest release's Windows zip and `SHA256SUMS`, checks the zip against its
 checksum, unpacks it, and puts its folder first on your `Path`, in the
 window it ran in and in every window opened after. A later release takes
-the earlier one's place on `Path`. It keeps names such as `%USERPROFILE%`
+the earlier one's place on `Path`, and the earlier one is removed. It keeps names such as `%USERPROFILE%`
 in your `Path` as they were. When VS Code is installed, for you or for
 everyone on the machine, it then installs the VS Code extensions into it,
 M Language Tools first; without VS Code it says so, and running it
@@ -120,7 +120,7 @@ of Windows 10 from version 1803:
 $V = '0.1.24'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
-$D = "$env:LOCALAPPDATA\vista-forge-toolkit"
+$D = "$env:LOCALAPPDATA\vista-toolkit"
 New-Item -ItemType Directory -Force $D | Out-Null; Set-Location $D
 curl.exe -fLO "$U/$Z"
 curl.exe -fLO "$U/SHA256SUMS"
@@ -370,14 +370,14 @@ By hand, setting `V` to the newest release's version:
 ```
 V=0.1.24
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
-mkdir -p ~/vista-forge-toolkit && cd ~/vista-forge-toolkit
+mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
 curl -fLO $U/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
 mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
 rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
-echo 'export PATH="$HOME/vista-forge-toolkit/current:$PATH"' >> ~/.bashrc
+echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.bashrc
 ```
 
 ### The scripts' options
@@ -390,7 +390,7 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 ```
 
 - `--version V`: install release `V` instead of the newest.
-- `--dir DIR`: install under `DIR` instead of `~/vista-forge-toolkit`.
+- `--dir DIR`: install under `DIR` instead of `~/vista-toolkit`.
 - `--no-modify-path`: leave your shell's start-up files alone, and print
   the line that puts the toolkit on your `PATH`.
 - `--from DIR`: install from a folder holding a release's archive for your
@@ -408,10 +408,13 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 
 Its `-From` also takes a web address serving the two files.
 
-Running a script again with a newer release puts it beside the earlier one
-and points `current` at it, or on Windows puts it on `Path` in the earlier
-one's place; no script removes a folder. A release already installed is
-left as it is. The Linux and Mac scripts also say when Docker is not
+Running a script again with a newer release installs it, points `current`
+at it, or on Windows puts it on `Path` in the earlier one's place, and,
+once its `m` and `v` have run, removes the earlier releases, with anything
+you saved in their folders. It removes nothing else: not a later release,
+nor any other file or folder there. With `-NoModifyPath` the Windows
+script removes nothing. To go back to an earlier release, install it with
+`--version`. A release already installed is left as it is. The Linux and Mac scripts also say when Docker is not
 installed, or is installed and not running.
 
 ## A whole VistA development machine

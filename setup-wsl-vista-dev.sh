@@ -35,8 +35,8 @@
 #      user to the `docker` group so they can use it without sudo.
 #   4. The vista-forge toolkit (`m`, `v` and the drivers): runs the
 #      toolkit's own install-linux.sh, which checks the download against
-#      SHA256SUMS, unpacks it into ~/vista-forge-toolkit/<version>, points
-#      ~/vista-forge-toolkit/current at it and puts that on the PATH in
+#      SHA256SUMS, unpacks it into ~/vista-toolkit/<version>, points
+#      ~/vista-toolkit/current at it and puts that on the PATH in
 #      ~/.bashrc.
 #   5. The public worldvista/vehu image from Docker Hub, its build of
 #      2026-11-18, named by its digest: a VistA on YottaDB, about 9 GB
@@ -215,7 +215,7 @@ EOF
 	# Say what is about to be installed before installing any of it.
 	say "This installs, in Ubuntu:"
 	say "  - Docker, from Ubuntu's own packages (docker.io), if it is not there"
-	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
+	say "  - the vista-forge toolkit, in ~/vista-toolkit"
 	say "  - the public image worldvista/vehu (its build of 2026-11-18), about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
@@ -266,7 +266,7 @@ EOF
 	say "Open a new Ubuntu window first: it has the toolkit on its PATH and is in the docker group."
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
-	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
+	say "  The toolkit: ~/vista-toolkit/current, and its README.md"
 	say "  In VS Code:  choose $name once with VistA Compass: Choose the VistA…, from Ctrl+Shift+P."
 	say "               M Language Tools uses the default instance: $name, unless another was saved."
 }
@@ -277,7 +277,7 @@ EOF
 # needs as arguments.
 setup_rest() {
 	local name=$1 base=$2 ready=$3 toolkit_script=$4 version=$5 port=$6
-	local tk=$HOME/vista-forge-toolkit/current
+	local tk=$HOME/vista-toolkit/current
 
 	# wait_for INSTANCE: until its engine answers, for up to three minutes.
 	# A VistA container takes a little while to start its database.

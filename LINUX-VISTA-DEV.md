@@ -67,7 +67,7 @@ what it is about to install, then does it:
    It starts it, and adds you to the `docker` group. `sudo` asks for
    your password here. A Docker that already answers is left alone.
 2. **The toolkit,** with its Linux install script, unchanged, into
-   `~/vista-forge-toolkit/current`. It adds a line to `~/.bashrc` that
+   `~/vista-toolkit/current`. It adds a line to `~/.bashrc` that
    puts the toolkit on your `PATH`.
 3. **The vehu image,** downloaded once.
 4. **`vehu-dev:ready`.** It installs MSL, its native helpers and VSL on a
@@ -128,12 +128,12 @@ the first three entries of its OPTION file through VSL.
 To run MSL's own test suites on your copy:
 
 ```bash
-cd ~/vista-forge-toolkit/current/m-stdlib/tests
+cd ~/vista-toolkit/current/m-stdlib/tests
 m test --instance myvista *TST.m
 ```
 
 From here, the toolkit's own `README.md`, in
-`~/vista-forge-toolkit/current`, and the start page lead on: a first
+`~/vista-toolkit/current`, and the start page lead on: a first
 program written test-first, the worked examples, and shipping your work
 as a KIDS build. Skip the start page's steps that install MSL and VSL:
 your copy already has them.
@@ -168,7 +168,7 @@ extensions, M Language Tools and VistA Compass, and from release 0.1.14
 VistA Atlas, into it. If VS Code was not there yet, install it and run
 the setup again, or, in VS Code, open the Extensions view, choose
 **… → Install from VSIX…**, and install them from
-`~/vista-forge-toolkit/current/vscode/`: `m-language-tools.vsix` first,
+`~/vista-toolkit/current/vscode/`: `m-language-tools.vsix` first,
 then `vista-compass.vsix`, then `vista-atlas.vsix` if it is there.
 VistA Atlas shows the VA's manuals: run **VistA Atlas: Open Navigator**
 from the command palette; the first time, it downloads the manuals index,
@@ -216,7 +216,7 @@ In a terminal:
 docker rm -f myvista && v profile remove myvista
 m instance remove myvista
 docker rmi vehu-dev:ready worldvista/vehu@sha256:191e9615961bededc55fe8bee15dfe3f92f7fd35e8c0376ff120790787ba61d5
-rm -r ~/vista-forge-toolkit ~/data/vista-forge/run-lock
+rm -r ~/vista-toolkit ~/data/vista-forge/run-lock
 rmdir ~/data/vista-forge ~/data
 ```
 

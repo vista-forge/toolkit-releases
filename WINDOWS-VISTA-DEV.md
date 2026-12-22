@@ -90,7 +90,7 @@ those falls short. It lists what it is about to install, then does it:
    It starts it, and adds you to the `docker` group. `sudo` asks for
    your Ubuntu password here.
 2. **The toolkit,** with its Linux install script, unchanged, into
-   `~/vista-forge-toolkit/current`. It adds a line to `~/.bashrc` that
+   `~/vista-toolkit/current`. It adds a line to `~/.bashrc` that
    puts the toolkit on your `PATH`.
 3. **The vehu image,** downloaded once.
 4. **`vehu-dev:ready`.** It installs MSL, its native helpers and VSL on a
@@ -160,12 +160,12 @@ the first three entries of its OPTION file through VSL.
 To run MSL's own test suites on your copy:
 
 ```bash
-cd ~/vista-forge-toolkit/current/m-stdlib/tests
+cd ~/vista-toolkit/current/m-stdlib/tests
 m test --instance myvista *TST.m
 ```
 
 From here, the toolkit's own `README.md`, in
-`~/vista-forge-toolkit/current`, and the start page lead on: a first
+`~/vista-toolkit/current`, and the start page lead on: a first
 program written test-first, the worked examples, and shipping your work
 as a KIDS build. Skip the start page's steps that install MSL and VSL:
 your copy already has them.
@@ -236,7 +236,7 @@ itself: run **WSL: Connect to WSL** from the command palette
 
 Open the Extensions view (Ctrl+Shift+X) and choose
 **… → Install from VSIX…**. The file chooser shows Ubuntu's files.
-From `~/vista-forge-toolkit/current/vscode/`, install these, in this
+From `~/vista-toolkit/current/vscode/`, install these, in this
 order:
 
 1. `m-language-tools.vsix`
@@ -319,9 +319,9 @@ folder in place of `/home/<you>`; `echo $HOME` prints it:
 ```json
 {
   "mLanguageTools.serverPath":
-    "/home/<you>/vista-forge-toolkit/current/m",
+    "/home/<you>/vista-toolkit/current/m",
   "vistaCompass.libraries.vPath":
-    "/home/<you>/vista-forge-toolkit/current/v"
+    "/home/<you>/vista-toolkit/current/v"
 }
 ```
 

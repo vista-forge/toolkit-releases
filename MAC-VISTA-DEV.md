@@ -93,7 +93,7 @@ enough free space. It changes nothing if one of those falls short. It
 lists what it is about to install, then does it:
 
 1. **The toolkit,** with its Mac install script, unchanged, into
-   `~/vista-forge-toolkit/current`. It adds a line to `~/.zshrc` that
+   `~/vista-toolkit/current`. It adds a line to `~/.zshrc` that
    puts the toolkit on your `PATH` (`~/.bash_profile` if your shell is
    bash). When VS Code is installed, it installs the toolkit's VS Code
    extensions into it, M Language Tools and then VistA Compass, which
@@ -160,12 +160,12 @@ the first three entries of its OPTION file through VSL.
 To run MSL's own test suites on your copy:
 
 ```bash
-cd ~/vista-forge-toolkit/current/m-stdlib/tests
+cd ~/vista-toolkit/current/m-stdlib/tests
 m test --instance myvista *TST.m
 ```
 
 From here, the toolkit's own `README.md`, in
-`~/vista-forge-toolkit/current`, and the start page lead on: a first
+`~/vista-toolkit/current`, and the start page lead on: a first
 program written test-first, the worked examples, and shipping your work
 as a KIDS build. Skip the start page's steps that install MSL and VSL:
 your copy already has them.
@@ -218,7 +218,7 @@ time, it downloads the manuals index, one file of 111,903,477 bytes. If
 the script said VS Code was not found, install VS Code and run the script
 again; or install the extensions by hand: in the Extensions view, choose
 **… → Install from VSIX…** and install, from
-`~/vista-forge-toolkit/current/vscode/`, `m-language-tools.vsix`, then
+`~/vista-toolkit/current/vscode/`, `m-language-tools.vsix`, then
 `vista-compass.vsix`, then, if it is there, `vista-atlas.vsix`. In the file chooser, Cmd+Shift+G lets you
 type that folder's path.
 
@@ -270,7 +270,7 @@ docker rm -f myvista && v profile remove myvista
 m instance remove myvista
 docker rmi vehu-dev:ready vehu-dev:arm
 docker builder prune -a
-rm -r ~/vista-forge-toolkit ~/data/vista-forge/run-lock
+rm -r ~/vista-toolkit ~/data/vista-forge/run-lock
 rmdir ~/data/vista-forge ~/data
 ```
 

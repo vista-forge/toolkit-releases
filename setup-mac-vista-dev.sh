@@ -32,8 +32,8 @@
 #      it works (caffeinate), as a long download does not survive sleep.
 #   3. The vista-forge toolkit (`m`, `v` and the drivers): runs the
 #      toolkit's own install-mac.sh, which checks the download against
-#      SHA256SUMS, unpacks it into ~/vista-forge-toolkit/<version>, points
-#      ~/vista-forge-toolkit/current at it and puts that on the PATH in
+#      SHA256SUMS, unpacks it into ~/vista-toolkit/<version>, points
+#      ~/vista-toolkit/current at it and puts that on the PATH in
 #      the shell's start-up file. When VS Code is installed, that script
 #      also installs the toolkit's three VS Code extensions into it, M
 #      Language Tools, VistA Compass and VistA Atlas (the last only when
@@ -213,7 +213,7 @@ EOF
 
 	# Say what is about to be installed before installing any of it.
 	say "This installs, on this Mac:"
-	say "  - the vista-forge toolkit, in ~/vista-forge-toolkit"
+	say "  - the vista-forge toolkit, in ~/vista-toolkit"
 	say "  - in Docker, the public images worldvista/vehu (its build of 2026-11-18) and $YDB"
 	say "  - the image $BASE: vehu's VistA on YottaDB for Apple Silicon"
 	say "  - the image $READY: $BASE with MSL, its native helpers and VSL"
@@ -232,7 +232,7 @@ EOF
 		caffeinate -i -w $$ </dev/null >/dev/null 2>&1 &
 	fi
 
-	local tk=$HOME/vista-forge-toolkit/current
+	local tk=$HOME/vista-toolkit/current
 
 	# wait_for INSTANCE: until its engine answers, for up to three minutes.
 	# A VistA container takes a little while to start its database.
@@ -408,7 +408,7 @@ EOF
 	say "Open a new Terminal window first: it has the toolkit on its PATH."
 	say "  Your VistA:  m engine status --instance $name"
 	[ -z "$rc" ] || say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
-	say "  The toolkit: ~/vista-forge-toolkit/current, and its README.md"
+	say "  The toolkit: ~/vista-toolkit/current, and its README.md"
 	say "  In VS Code:  choose $name once with VistA Compass: Choose the VistA…, from Cmd+Shift+P."
 	say "               M Language Tools uses the default instance: $name, unless another was saved."
 }

@@ -5,11 +5,12 @@
 #
 # It downloads the newest release's Windows zip and SHA256SUMS, checks the
 # zip against its checksum, unpacks it into
-# %LOCALAPPDATA%\vista-forge-toolkit\<version>, and puts that folder on your
+# %LOCALAPPDATA%\vista-toolkit\<version>, and puts that folder on your
 # Path, in this window and in every new one. When VS Code is installed, it
 # then installs the toolkit's VS Code extensions, M Language Tools, VistA
-# Compass and (from 0.1.14) VistA Atlas, into it. -Help lists the options. Linux
-# and the Mac have their own scripts, install-linux.sh and install-mac.sh.
+# Compass and (from 0.1.14) VistA Atlas, into it. Last, it removes the
+# toolkit's earlier releases from %LOCALAPPDATA%\vista-toolkit, unless it was
+# told to leave Path alone. -Help lists the options. Linux and the Mac have their own scripts, install-linux.sh and install-mac.sh.
 #
 # Run with iex, it runs in your own session: it stops with an error, never
 # by ending the session, and changes nothing there but Path: its options
@@ -38,7 +39,7 @@ Options, given after the script block when the script comes from the web:
 
   -Version V      install release V, such as 0.1.10, instead of the newest
   -Dir DIR        install under DIR instead of
-                  %LOCALAPPDATA%\vista-forge-toolkit
+                  %LOCALAPPDATA%\vista-toolkit
   -NoModifyPath   leave Path alone and print the folder to put on it
   -From WHERE     install from WHERE, a folder holding a release's Windows
                   zip and its SHA256SUMS, or a web address serving them,
@@ -78,7 +79,7 @@ Options, given after the script block when the script comes from the web:
         [Net.ServicePointManager]::SecurityProtocol = $tls -bor [Net.SecurityProtocolType]::Tls12
     }
 
-    if (-not $Dir) { $Dir = Join-Path $env:LOCALAPPDATA 'vista-forge-toolkit' }
+    if (-not $Dir) { $Dir = Join-Path $env:LOCALAPPDATA 'vista-toolkit' }
     $dirExisted = Test-Path -LiteralPath $Dir
     New-Item -ItemType Directory -Force -Path $Dir | Out-Null
     $Dir = (Resolve-Path -LiteralPath $Dir).ProviderPath
@@ -236,6 +237,35 @@ Options, given after the script block when the script comes from the web:
                 Say 'Installed M Language Tools, VistA Compass and VistA Atlas in VS Code. If VS Code is open, reload its window (Developer: Reload Window).'
             } else {
                 Say 'Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window).'
+            }
+        }
+    }
+
+    # The releases before this one go, now that it is in place and has run:
+    # folders beside it named N.N.N, earlier than it, whose manifest says they
+    # hold the toolkit. A later release stays, and so does everything else:
+    # -Dir may name a folder that holds other things. With -NoModifyPath all
+    # stay, as the user's own Path entry may name one of them. Each is moved
+    # aside first, which Windows refuses while a program in it runs, so a
+    # release in use is left whole.
+    $numbered = '^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}$'
+    if (-not $NoModifyPath -and $release -match $numbered) {
+        $earlier = @(Get-ChildItem -LiteralPath $Dir -Directory | Where-Object {
+                $_.Name -match $numbered -and [version]$_.Name -lt [version]$release -and
+                -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+                (Test-Path -LiteralPath (Join-Path $_.FullName 'manifest.json') -PathType Leaf) -and
+                (Get-Content -Raw -LiteralPath (Join-Path $_.FullName 'manifest.json')) -match '"bundle": "vista-forge-toolkit"'
+            })
+        foreach ($old in $earlier) {
+            $aside = Join-Path $Dir ('.install.' + [IO.Path]::GetRandomFileName())
+            $at = $old.FullName
+            try {
+                [IO.Directory]::Move($old.FullName, $aside)
+                $at = $aside
+                Remove-Item -LiteralPath $aside -Recurse -Force
+                Say "Removed the earlier release $($old.Name)."
+            } catch {
+                Say "The earlier release $($old.Name) could not be removed; a program in it may be running. Delete $at yourself."
             }
         }
     }

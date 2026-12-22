@@ -4,11 +4,12 @@
 #   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
 #
 # It downloads the newest release's Linux archive and SHA256SUMS, checks the
-# archive against its checksum, unpacks it into ~/vista-forge-toolkit/<version>,
-# points ~/vista-forge-toolkit/current at that folder, and puts `current` on
+# archive against its checksum, unpacks it into ~/vista-toolkit/<version>,
+# points ~/vista-toolkit/current at that folder, and puts `current` on
 # your PATH in your shell's start-up file. When VS Code's `code` is on PATH,
 # it then installs the toolkit's VS Code extensions, M Language Tools, VistA
 # Compass and (from 0.1.14) VistA Atlas, into it; in WSL it says how to add them instead.
+# Last, it removes the toolkit's earlier releases from ~/vista-toolkit.
 # `sh -s -- --help` lists the options. The Mac has its own script,
 # install-mac.sh.
 set -eu
@@ -23,7 +24,7 @@ Installs the vista-forge toolkit on Linux (Intel or AMD).
 
 Options (after `| sh -s --` when the script is piped):
   --version V        install release V, such as 0.1.8, instead of the newest
-  --dir DIR          install under DIR instead of ~/vista-forge-toolkit
+  --dir DIR          install under DIR instead of ~/vista-toolkit
   --no-modify-path   leave your shell's start-up files alone and print the
                      line that puts the toolkit on your PATH
   --from DIR         install from DIR, a folder holding a release's Linux
@@ -40,7 +41,7 @@ die() {
 	exit 1
 }
 
-version='' dir=$HOME/vista-forge-toolkit modify_path=1 from='' vscode=1
+version='' dir=$HOME/vista-toolkit modify_path=1 from='' vscode=1
 while [ $# -gt 0 ]; do
 	case $1 in
 	--version)
@@ -242,6 +243,33 @@ if [ $vscode = 1 ]; then
 			say "Installed M Language Tools and VistA Compass in VS Code. If VS Code is open, reload its window (Developer: Reload Window)."
 		fi
 	fi
+fi
+
+# The releases before this one go, now that it is in place and has run:
+# folders beside it named N.N.N, earlier than it, whose manifest says they
+# hold the toolkit. A later release stays, and so does everything else:
+# --dir may name a folder that holds other things.
+numbered() {
+	case $1 in
+	*[!0-9.]* | .* | *. | *..* | *.*.*.*) return 1 ;;
+	*.*.*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+if numbered "$release"; then
+	for old in "$dir"/*; do
+		was=${old##*/}
+		numbered "$was" && [ "$was" != "$release" ] || continue
+		[ -d "$old" ] && [ ! -L "$old" ] || continue
+		grep -q '"bundle": "vista-forge-toolkit"' "$old/manifest.json" 2>/dev/null || continue
+		first=$(printf '%s\n%s\n' "$was" "$release" | sort -t . -k 1,1n -k 2,2n -k 3,3n | head -n 1)
+		[ "$first" = "$was" ] || continue
+		if rm -rf "$old" 2>/dev/null; then
+			say "Removed the earlier release $was."
+		else
+			say "The earlier release $was could not be removed whole: delete $old yourself."
+		fi
+	done
 fi
 
 say ""
