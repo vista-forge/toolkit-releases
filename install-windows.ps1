@@ -180,10 +180,12 @@ Options, given after the script block when the script comes from the web:
         $env:Path = (@($dest) + @($env:Path -split ';' | Where-Object { $_ -and -not (Test-Under $_) })) -join ';'
     }
 
+    $order = "The toolkit's folder comes before it."
+    if ($NoModifyPath) { $order = 'The one whose folder comes first on your Path is the one that runs.' }
     foreach ($prog in 'm', 'v') {
         Get-Command "$prog.exe" -CommandType Application -All -ErrorAction SilentlyContinue |
             Where-Object { -not (Test-Under (Split-Path -Parent $_.Source)) } |
-            ForEach-Object { Say "Note: another $prog is on your Path, at $($_.Source). The toolkit's folder comes before it." }
+            ForEach-Object { Say "Note: another $prog is on your Path, at $($_.Source). $order" }
     }
 
     # The toolkit's VS Code extensions, from its vscode folder (two in releases
@@ -272,6 +274,10 @@ Options, given after the script block when the script comes from the web:
 
     Say ''
     Say "The vista-forge toolkit $release is installed."
-    if (-not $NoModifyPath) { Say 'm and v work in this window now, and in every new one.' }
-    Say "Then read $dest\README.md: what you need besides the toolkit, and where to start."
+    $read = 'Read'
+    if (-not $NoModifyPath) {
+        Say 'm and v work in this window now, and in every new one.'
+        $read = 'Then read'
+    }
+    Say "$read $dest\README.md: what you need besides the toolkit, and where to start."
 } @args

@@ -74,7 +74,7 @@ open, reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.24
+V=0.1.25
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -92,8 +92,12 @@ browser downloads, `tar` copies the mark onto every file it unpacks, and
 macOS then stops each program as it starts, with no message but the
 shell's `killed`. If the archive came through a browser, install it with
 the script's `--from` option
-([the scripts' options](#the-scripts-options)), which removes the mark, or run
-`xattr -dr com.apple.quarantine .` once inside the unpacked folder.
+([the scripts' options](#the-scripts-options)), which removes the mark.
+Or, inside the unpacked folder, remove it once yourself:
+
+```sh
+xattr -dr com.apple.quarantine .
+```
 
 ### Toolkit on Windows (Intel or AMD)
 
@@ -117,7 +121,7 @@ By hand, setting `$V` to the newest release's version. `curl.exe` is part
 of Windows 10 from version 1803:
 
 ```powershell
-$V = '0.1.24'
+$V = '0.1.25'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-toolkit"
@@ -150,9 +154,9 @@ m --version
 
 Installing a newer release the same way puts it beside this one and
 first on your `PATH`. The programs keep their instances and logins in
-`%AppData%\m\`. They are not signed. Release 0.1.23's were run on
+`%AppData%\m\`. They are not signed. Release 0.1.25's were run on
 Windows 11 before release, in Windows PowerShell 5.1, against an IRIS
-VistA at its web address; 0.1.24's were not run on Windows.
+VistA at its web address.
 
 #### The first hour on Windows
 
@@ -274,7 +278,6 @@ Measure the tests' line coverage, at least 85 percent:
 m coverage --instance <name> --min-percent=85 src tests
 ```
 
-`m test` and `m coverage` are not on the screen a bare `m` shows;
 `m --help` lists every command.
 
 Build the KIDS file, with no engine:
@@ -368,7 +371,7 @@ reload its window afterwards.
 By hand, setting `V` to the newest release's version:
 
 ```
-V=0.1.24
+V=0.1.25
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -386,7 +389,7 @@ The Linux and Mac scripts take the same options, after `sh -s --` (on a Mac, wri
 `install-mac.sh`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.24
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --version 0.1.25
 ```
 
 - `--version V`: install release `V` instead of the newest.
@@ -403,7 +406,7 @@ The Windows script takes them as `-Version`, `-Dir`, `-NoModifyPath`,
 `-From` and `-NoVSCode`, after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.24
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -Version 0.1.25
 ```
 
 Its `-From` also takes a web address serving the two files.

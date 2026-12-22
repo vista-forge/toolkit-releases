@@ -64,7 +64,11 @@ wsl --install -d Ubuntu-24.04
 Restart Windows if it asks you to. Ubuntu then opens and asks you to
 choose a Linux user name and password; `sudo` asks for that password
 later. To open Ubuntu again at any time, choose **Ubuntu 24.04** in the
-Start menu, or type `wsl -d Ubuntu-24.04` in PowerShell.
+Start menu, or type this in PowerShell:
+
+```powershell
+wsl -d Ubuntu-24.04
+```
 
 ### 2. VS Code (recommended)
 
@@ -387,12 +391,17 @@ once in PowerShell:
 wsl --manage Ubuntu-24.04 --set-sparse true
 ```
 
-To give WSL2 less or more memory, put this in `%UserProfile%\.wslconfig`
-and run `wsl --shutdown`:
+To give WSL2 less or more memory, put this in `%UserProfile%\.wslconfig`:
 
 ```ini
 [wsl2]
 memory=6GB
+```
+
+Then run this in PowerShell, so that WSL starts again with it:
+
+```powershell
+wsl --shutdown
 ```
 
 ## Taking it all away
