@@ -27,12 +27,14 @@
 #
 #   1. Checks, before changing anything: that this is Ubuntu in WSL, on an
 #      Intel or AMD processor, not run as root, with systemd running (Docker
-#      needs it) and about 30 GB free on drive C. If one falls short it
+#      needs it), VS Code on Windows found as `code`, and about 30 GB free
+#      on drive C. If one falls short it
 #      stops and says how to fix it.
 #   2. Prints what it is about to install.
 #   3. Docker: installs Ubuntu's own `docker.io` package if Docker is not
 #      there (sudo asks for the Ubuntu password), starts it, and adds the
-#      user to the `docker` group so they can use it without sudo.
+#      user to the `docker` group so they can use it without sudo. Also
+#      ranger, micro, wslu, tree and htop, if they are not there.
 #   4. The vista-forge toolkit (`m`, `v` and the drivers): runs the
 #      toolkit's own install-linux.sh, which checks the download against
 #      SHA256SUMS, unpacks it into ~/vista-toolkit/<version>, points
@@ -46,11 +48,17 @@
 #      commands) installed, using the same commands as the toolkit's start
 #      page, then stopped cleanly and saved.
 #   7. vista-fresh, a short shell function added to ~/.bashrc, which throws
-#      a VistA copy away and starts a clean one from vehu-dev:ready.
+#      a VistA copy away and starts a clean one from vehu-dev:ready; a line
+#      there that makes `wsl` start in the Ubuntu home folder; micro as
+#      EDITOR, unless one is set; and the terminal made plainer: ubuntu in
+#      the prompt, readable colors, a line on coming in from PowerShell.
 #   8. The developer's own copy, the container and instance myvista, started
 #      from vehu-dev:ready with its RPC Broker published on 127.0.0.1:9430
 #      so that CPRS on Windows can reach it. It then says hello from VistA
 #      and checks the engine's health.
+#   9. VS Code on Windows is required (step 1 checks for `code`); the
+#      toolkit's install-linux.sh in step 4 adds its three extensions to
+#      VS Code's WSL side, on every run.
 #
 # Every step looks first for what it would make and leaves it alone if it
 # is already there, so after a failure, running the line again carries on
@@ -167,6 +175,9 @@ EOF
 	# Docker runs as a systemd service. Ubuntu from `wsl --install` has
 	# systemd turned on; an older or hand-made one may not.
 	[ -d /run/systemd/system ] || die "systemd is not running, and Docker needs it: put the two lines [boot] and systemd=true in /etc/wsl.conf, run wsl --shutdown in PowerShell, open Ubuntu again and run this again"
+	# VS Code on Windows is where the work is done, so it is needed too.
+	# Ubuntu finds its `code` through the Windows Path.
+	command -v code >/dev/null 2>&1 || die "VS Code was not found from Ubuntu. Install it on Windows, in PowerShell: winget install Microsoft.VisualStudioCode, then: code --install-extension ms-vscode-remote.remote-wsl. Then open a new Terminal window, go into Ubuntu and run this again. If VS Code is installed, see code: command not found in WSL, under Troubleshooting on the toolkit's Windows page"
 	# Ubuntu's disk is a file on drive C, which WSL shows as /mnt/c, so the
 	# space Ubuntu can grow into is the space free on drive C. Once vehu is
 	# downloaded most of the room is already taken, so a second run skips
@@ -184,21 +195,36 @@ EOF
 	# Say what is about to be installed before installing any of it.
 	say "This installs, in Ubuntu:"
 	say "  - Docker, from Ubuntu's own packages (docker.io), if it is not there"
+	say "  - ranger, micro, wslu, tree and htop, to get around in Ubuntu, if they are not there"
 	say "  - the vista-forge toolkit, in ~/vista-toolkit"
 	say "  - the public image worldvista/vehu (its build of 2026-11-18), about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
-	say "  - vista-fresh, a few lines in ~/.bashrc"
+	say "  - the toolkit's three extensions, into VS Code's WSL side"
+	say "  - in ~/.bashrc: vista-fresh; wsl starting in your Ubuntu home folder; micro as your editor;"
+	say "    ubuntu in the prompt; readable colors; a line on coming in from PowerShell"
 	say ""
 
-	# ---- Docker -------------------------------------------------------------
-	# Each command reads nothing from the terminal (</dev/null): the script
-	# arrives through a pipe, and a command reading it would swallow the
-	# script. sudo asks for the password at the terminal itself.
-	if ! command -v docker >/dev/null 2>&1; then
-		say "Installing Docker. sudo asks for your Ubuntu password."
+	# ---- Docker and the terminal helpers ----------------------------------
+	# ranger, a file browser; micro, an editor with ordinary keys (Ctrl+S
+	# saves, Ctrl+Q quits); wslu, whose wslview opens a file in its Windows
+	# app; tree, a folder's layout; and htop, the running processes. They
+	# make getting around Ubuntu easier for someone new to it. Each comes from Ubuntu's own packages, installed
+	# only if it is not there. Each command reads nothing from the terminal
+	# (</dev/null): the script arrives through a pipe, and a command reading
+	# it would swallow the script. sudo asks for the password at the
+	# terminal itself.
+	local pkgs=()
+	command -v docker >/dev/null 2>&1 || pkgs+=(docker.io)
+	command -v ranger >/dev/null 2>&1 || pkgs+=(ranger)
+	command -v micro >/dev/null 2>&1 || pkgs+=(micro)
+	command -v wslview >/dev/null 2>&1 || pkgs+=(wslu)
+	command -v tree >/dev/null 2>&1 || pkgs+=(tree)
+	command -v htop >/dev/null 2>&1 || pkgs+=(htop)
+	if [ ${#pkgs[@]} -gt 0 ]; then
+		say "Installing ${pkgs[*]}. sudo asks for your Ubuntu password."
 		sudo DEBIAN_FRONTEND=noninteractive apt-get update -q </dev/null
-		sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q docker.io </dev/null
+		sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${pkgs[@]}" </dev/null
 	fi
 	if ! systemctl is-active --quiet docker; then
 		sudo systemctl enable --now docker </dev/null
@@ -228,12 +254,58 @@ EOF
 	fi
 	rm -f "$rest"
 
+	# ---- WSL's own lines in ~/.bashrc --------------------------------------
+	# Here, not in setup_rest, which setup-linux-vista-dev.sh shares. Each is
+	# added once (its marker comment says it is there). First, `wsl` from
+	# PowerShell starts in the Ubuntu home folder. WSL starts the shell in the
+	# Windows folder PowerShell was in; when that is the Windows user folder,
+	# go home. A shell started in any other folder stays where it is.
+	if ! grep -q '^# vista-forge: start in the Ubuntu home folder' "$HOME/.bashrc" 2>/dev/null; then
+		cat >>"$HOME/.bashrc" <<'EOF'
+
+# vista-forge: start in the Ubuntu home folder, not the Windows one, when
+# Ubuntu is opened with `wsl` from PowerShell. `cd -` goes back.
+if [[ $PWD =~ ^/mnt/[a-z]/Users/[^/]+$ ]]; then cd ~; fi
+EOF
+	fi
+
+	# And micro as the editor that ranger, git and the like open, once,
+	# unless the developer already chose one.
+	if ! grep -q '^# vista-forge: micro as the editor' "$HOME/.bashrc" 2>/dev/null; then
+		cat >>"$HOME/.bashrc" <<'EOF'
+
+# vista-forge: micro as the editor that ranger, git and the like open,
+# unless EDITOR names another.
+[ -n "${EDITOR:-}" ] || export EDITOR=micro
+EOF
+	fi
+
+	# And the Ubuntu terminal made plainer, once. Folders anyone may write
+	# to, as is everything on /mnt/c, show plain blue, not blue on green.
+	# The prompt and tab title say ubuntu where WSL would show the Windows
+	# computer's name, which reads as if the shell were on Windows. Coming
+	# in from PowerShell (the first shell, not a VS Code terminal), a line
+	# says where you are and how to go back.
+	if ! grep -q '^# vista-forge: the Ubuntu terminal' "$HOME/.bashrc" 2>/dev/null; then
+		cat >>"$HOME/.bashrc" <<'EOF'
+
+# vista-forge: the Ubuntu terminal. Plain blue for folders anyone may write
+# to (everything on /mnt/c); ubuntu, not the Windows computer's name, in the
+# prompt; and a line saying where you are on coming in from PowerShell.
+export LS_COLORS="$LS_COLORS:ow=01;34:tw=01;34"
+PS1=${PS1//\\h/ubuntu}
+if [ "${SHLVL:-1}" = 1 ] && [ "${TERM_PROGRAM:-}" != vscode ]; then
+	echo "Now in Ubuntu (WSL), in ${PWD/#$HOME/\~}. Type exit to go back to PowerShell."
+fi
+EOF
+	fi
+
 	# What to do next. A new Ubuntu session picks up the PATH line in
 	# ~/.bashrc and the docker group; this one has neither.
 	say ""
 	say "Done. Your VistA development machine is ready."
 	say "Open a new Terminal window and go into Ubuntu, to have the toolkit on your PATH and be in the docker group:"
-	say "    wsl -d Ubuntu-24.04 --cd '~'"
+	say "    wsl"
 	say ""
 	say "Then, in Ubuntu:"
 	say "  Your VistA:  m engine status --instance $name"
@@ -371,6 +443,13 @@ EOF
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
+	# A container that was made but never started holds nothing yet: an
+	# earlier run whose `docker run` failed, as when something else had the
+	# port. It is made again, so that it does start.
+	if [ "$(docker container inspect -f '{{.State.Status}}' "$name" 2>/dev/null)" = created ]; then
+		say "The container $name was made but never started; making it again."
+		docker rm "$name" >/dev/null
+	fi
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 		if [ $outdated = yes ]; then

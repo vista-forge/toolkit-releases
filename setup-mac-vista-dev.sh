@@ -26,8 +26,8 @@
 #
 #   1. Checks, before changing anything: that this is a Mac with Apple
 #      Silicon, not run as root, with Docker running and its build tool
-#      (buildx) there, and about 40 GB free on the Mac's disk. If one
-#      falls short it stops and says how to fix it.
+#      (buildx) there, VS Code in Applications, and about 40 GB free on
+#      the Mac's disk. If one falls short it stops and says how to fix it.
 #   2. Prints what it is about to install, and keeps the Mac awake while
 #      it works (caffeinate), as a long download does not survive sleep.
 #   3. The vista-forge toolkit (`m`, `v` and the drivers): runs the
@@ -177,6 +177,10 @@ EOF
 	command -v docker >/dev/null 2>&1 || die "Docker is not installed: install Docker Desktop for Mac (Apple Silicon), start it once, and run this again"
 	docker info >/dev/null 2>&1 || die "Docker is not running: start Docker Desktop, wait until it says it is running, and run this again"
 	docker buildx version >/dev/null 2>&1 || die "Docker's build tool, buildx, is missing: Docker Desktop includes it, so start Docker Desktop once, and run this again"
+	# VS Code is where the work is done, so it is needed too. It is looked
+	# for where install-mac.sh looks: ~/Applications, then /Applications.
+	[ -d "$HOME/Applications/Visual Studio Code.app" ] || [ -d "/Applications/Visual Studio Code.app" ] ||
+		die "VS Code is not in Applications: install it from https://code.visualstudio.com (move it to Applications), start it once, and run this again"
 	# Docker Desktop keeps its images in one file on the Mac's own disk.
 	# Once vehu is there for ARM, most of the room is already taken, so a
 	# second run skips the check.

@@ -9,14 +9,14 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
 - [Prerequisites](#prerequisites)
 - [Install the toolkit](#install-the-toolkit)
-- [Install a local VistA](#install-a-local-vista)
-- [Access a remote VistA (optional)](#access-a-remote-vista-optional)
-- [Set up VS Code (optional)](#set-up-vs-code-optional)
-- [Your first app](#your-first-app)
-- [Work with your local VistA](#work-with-your-local-vista)
+- [Install VistA](#install-vista)
+- [Set up VS Code](#set-up-vs-code)
+- [First application tutorial](#first-application-tutorial)
+- [Manage VistA instances](#manage-vista-instances)
 - [Update](#update)
 - [Troubleshooting](#troubleshooting)
 - [Uninstall](#uninstall)
+- [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
 
 ## Prerequisites
 
@@ -26,8 +26,9 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 - **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** for
   Apple Silicon, installed and running. Installing it takes administrator
   rights.
-- **Optional: [VS Code](https://code.visualstudio.com)** 1.125 or later, started
-  once before you install the toolkit, which adds its extensions to it.
+- **[VS Code](https://code.visualstudio.com)** 1.125 or later, in Applications,
+  started once before you install the toolkit, which adds its extensions to
+  it. It is where you work: lint as you type, tests, Compass and Atlas.
 
 If you will use only a remote VistA, you need neither Docker Desktop nor much
 disk space.
@@ -43,8 +44,8 @@ Desktop's **Settings → General**.
 
 ## Install the toolkit
 
-If you will install a local VistA, go straight to
-[that section](#install-a-local-vista): its script installs the toolkit too.
+If you will install VistA, go straight to
+[that section](#install-vista): its script installs the toolkit too.
 
 Open iTerm and run:
 
@@ -102,7 +103,7 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 
 </details>
 
-## Install a local VistA
+## Install VistA
 
 The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
 VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
@@ -130,10 +131,11 @@ m engine exec --instance myvista 'write "hello",!'
 v db rows 19 --max 3 --instance myvista
 ```
 
-### What the script does
+### Setup script steps
 
 The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), checks your
-Mac first and changes nothing if something is missing. Then it:
+Mac first, VS Code included, and changes nothing if something is missing.
+Then it:
 
 1. installs the toolkit into `~/vista-toolkit`, puts it on your `PATH`, and
    adds its extensions to VS Code;
@@ -154,63 +156,9 @@ They go after `| bash -s --`:
 
 </details>
 
-## Access a remote VistA (optional)
+## Set up VS Code
 
-If your organization provides an IRIS VistA you may develop on, the same
-commands reach it through the IRIS web interface. Use a VistA you may change,
-never production.
-
-Ask whoever manages it for:
-
-- `<server>`, its web server and port, such as `vista.example.org:52773`;
-- `<namespace>`, the IRIS namespace VistA is in;
-- `<account>`, an IRIS account whose roles grant use of `%Development` and
-  read and write on VistA's database.
-
-`<name>` is the name you choose for it.
-
-Open iTerm and name the VistA:
-
-```sh
-m instance create <name> --engine iris \
-    --url http://<server>/api/atelier/v1/ \
-    --login <name> --set namespace=<namespace>
-```
-
-Store your account. It asks for the password:
-
-```sh
-m instance login set <name> --user <account>
-```
-
-Give it a profile, so that VistA Compass offers it:
-
-```sh
-v profile create <name>
-```
-
-Check that it answers and has MSL, shown as m-stdlib:
-
-```sh
-v profile check --all
-```
-
-If MSL is missing, preview the install, which changes nothing:
-
-```sh
-v pkg install m-stdlib --instance <name>
-```
-
-Then install it. This changes the VistA:
-
-```sh
-v pkg install m-stdlib --instance <name> --commit
-```
-
-## Set up VS Code (optional)
-
-Everything the toolkit does works from the command line. In VS Code, its three
-extensions add:
+VS Code is where you work on your code. The toolkit's three extensions add:
 
 - **M Language Tools**: lint findings as you type, and your tests run from
   the Testing view;
@@ -232,18 +180,18 @@ run **Developer: Reload Window** from its command palette.
 M Language Tools uses `myvista` unless you choose another VistA. For a
 remote one, run **M: Choose Instance** and pick it, once in each folder.
 
-## Your first app
+## First application tutorial
 
-Follow **[Your first app](FIRST-APP.md)**: run an example application's tests,
+Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
 ship it as a KIDS build and back it out, then write a module of your own,
 test-first.
 
 The page works on `myvista`. On a remote VistA, type its `<name>` in place of
 `myvista`.
 
-## Work with your local VistA
+## Manage VistA instances
 
-### Clean copies
+### Reset, add and remove instances
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
@@ -275,7 +223,7 @@ and verify codes. The sign-on greeting lists them:
 v db get 8989.3 1 --fields 240 --instance myvista
 ```
 
-### Disk space and memory
+### Docker Desktop disk and memory limits
 
 Docker Desktop's **Settings → Resources** sets how much memory and disk it
 may use. After the setup, this frees Docker's build cache, 11 GB or more. It
@@ -297,10 +245,10 @@ A run with a newer release updates the toolkit, and `vehu-dev:ready` is made
 again with its MSL and VSL. The older release is removed, with anything you
 saved in its folder: keep your own work somewhere else.
 
-If you have no local VistA, run
+If you have not installed VistA, run
 [the install script](#install-the-toolkit) again instead.
 
-### Your local VistA
+### Update VistA instances
 
 Your copies are left alone, with your work and the earlier release's MSL and
 VSL. See where each stands:
@@ -374,3 +322,56 @@ line. The VS Code extensions are uninstalled in VS Code's Extensions
 view. Docker Desktop stays
 installed; to remove it, use **Troubleshoot → Uninstall** in Docker
 Desktop, then move it from Applications to the Bin.
+
+## Remote VistA on IRIS (optional)
+
+If your organization provides an IRIS VistA you may develop on, the same
+commands reach it through the IRIS web interface. Use a VistA you may change,
+never production.
+
+Ask whoever manages it for:
+
+- `<server>`, its web server and port, such as `vista.example.org:52773`;
+- `<namespace>`, the IRIS namespace VistA is in;
+- `<account>`, an IRIS account whose roles grant use of `%Development` and
+  read and write on VistA's database.
+
+`<name>` is the name you choose for it.
+
+Open iTerm and name the VistA:
+
+```sh
+m instance create <name> --engine iris \
+    --url http://<server>/api/atelier/v1/ \
+    --login <name> --set namespace=<namespace>
+```
+
+Store your account. It asks for the password:
+
+```sh
+m instance login set <name> --user <account>
+```
+
+Give it a profile, so that VistA Compass offers it:
+
+```sh
+v profile create <name>
+```
+
+Check that it answers and has MSL, shown as m-stdlib:
+
+```sh
+v profile check --all
+```
+
+If MSL is missing, preview the install, which changes nothing:
+
+```sh
+v pkg install m-stdlib --instance <name>
+```
+
+Then install it. This changes the VistA:
+
+```sh
+v pkg install m-stdlib --instance <name> --commit
+```

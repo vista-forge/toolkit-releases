@@ -19,7 +19,8 @@
 # WHAT IT DOES, IN ORDER
 #
 #   1. Checks, before changing anything: that this is Linux, not WSL, on an
-#      Intel or AMD processor, not run as root, with about 30 GB free where
+#      Intel or AMD processor, not run as root, with VS Code's `code` found,
+#      with about 30 GB free where
 #      Docker keeps its images, and, if Docker is not installed, with
 #      apt-get (Ubuntu or Debian) and systemd to install and start it. If
 #      one falls short it stops and says how to fix it.
@@ -153,6 +154,10 @@ EOF
 	# Everything belongs to the developer's own user, who uses it daily;
 	# only the Docker steps need root, and they ask through sudo.
 	[ "$(id -u)" != 0 ] || die "run this as your own user, not as root: it asks for sudo when it needs it"
+	# VS Code is where the work is done, so it is needed too. Its `code` is
+	# on PATH once it is installed, and in VS Code's own terminal when this
+	# machine is reached with its Remote - SSH extension.
+	command -v code >/dev/null 2>&1 || die "VS Code was not found as code: install it from https://code.visualstudio.com, or, working on this machine over VS Code's Remote - SSH, run this in VS Code's own terminal. Then run this again"
 	# Docker that already answers is used as it is. Otherwise this installs
 	# it, if it is missing, with apt-get, and starts it with systemd.
 	local docker_ok=no
@@ -368,6 +373,13 @@ EOF
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
+	# A container that was made but never started holds nothing yet: an
+	# earlier run whose `docker run` failed, as when something else had the
+	# port. It is made again, so that it does start.
+	if [ "$(docker container inspect -f '{{.State.Status}}' "$name" 2>/dev/null)" = created ]; then
+		say "The container $name was made but never started; making it again."
+		docker rm "$name" >/dev/null
+	fi
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
 		if [ $outdated = yes ]; then

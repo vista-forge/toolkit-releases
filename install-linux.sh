@@ -8,7 +8,8 @@
 # points ~/vista-toolkit/current at that folder, and puts `current` on
 # your PATH in your shell's start-up file. When VS Code's `code` is on PATH,
 # it then installs the toolkit's VS Code extensions, M Language Tools, VistA
-# Compass and (from 0.1.14) VistA Atlas, into it; in WSL it says how to add them instead.
+# Compass and (from 0.1.14) VistA Atlas, into it. In WSL that `code` is
+# Windows' VS Code, which puts them into its WSL side, beside the toolkit.
 # Last, it removes the toolkit's earlier releases from ~/vista-toolkit.
 # `sh -s -- --help` lists the options. The Mac has its own script,
 # install-mac.sh.
@@ -205,8 +206,9 @@ fi
 # VS Code hold this release's extensions even when it had newer ones. A
 # failure here leaves the toolkit installed: it is said, with the way to
 # install by hand, and the script carries on. In WSL a `code` on PATH is
-# Windows' VS Code, and where it would put an extension is unmeasured, so
-# the script says how to add them in VS Code's WSL window instead.
+# Windows' VS Code; run from WSL, it installs into VS Code's WSL side
+# (~/.vscode-server/extensions), where the extensions find `m` and `v`
+# (measured in a fresh Ubuntu 24.04 on WSL, 2026-12-24).
 vsix_dir=$bin/vscode
 atlas=''
 files_word=two
@@ -215,14 +217,9 @@ if [ -f "$vsix_dir/vista-atlas.vsix" ]; then
 	files_word=three
 fi
 by_hand="in VS Code, use Extensions → … → Install from VSIX… on the $files_word files in $vsix_dir, m-language-tools.vsix first"
-# WSL's kernels name Microsoft in their release: WSL2's 6.6.87.2-microsoft-standard-WSL2.
-wsl=0
-case $(uname -r) in *[Mm]icrosoft*) wsl=1 ;; esac
 if [ $vscode = 1 ]; then
 	if [ ! -f "$vsix_dir/m-language-tools.vsix" ] || [ ! -f "$vsix_dir/vista-compass.vsix" ]; then
 		say "Release $release carries no VS Code extensions (they are in releases from 0.1.6): VS Code was left alone."
-	elif [ $wsl = 1 ]; then
-		say "This is WSL, so VS Code was left alone. To add the toolkit's extensions, open VS Code on Windows, run WSL: Connect to WSL, and in that window $by_hand."
 	elif ! code=$(command -v code 2>/dev/null); then
 		say "VS Code was not found on your PATH (its program code), so its extensions were not installed."
 		say "Install VS Code, then run this script again; or, $by_hand."

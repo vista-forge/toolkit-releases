@@ -14,13 +14,13 @@ download:
   KIDS build;
 - **`AGENTS.md`,** a page for an AI assistant working with you.
 
-You work on a local VistA, which runs on your own machine, or on a remote IRIS
+You work on VistA, which runs on your own machine, or on a remote IRIS
 VistA your organization provides.
 
-## Choose your platform
+## Platforms
 
 Each page has the whole path for its platform, in the order you do it: what you
-need first, installing the toolkit, a local VistA, a remote VistA, VS Code, and
+need first, installing the toolkit, VistA, a remote VistA, VS Code, and
 later updating and uninstalling.
 
 | Platform | You need | Start here |
@@ -29,9 +29,9 @@ later updating and uninstalling.
 | Windows | Windows 11 on Intel or AMD | **[Set up on Windows](WINDOWS-VISTA-DEV.md)** |
 | Linux | A 64-bit Intel or AMD processor | **[Set up on Linux](LINUX-VISTA-DEV.md)** |
 
-## Your first app
+## First application tutorial
 
-With a VistA in place, follow **[Your first app](FIRST-APP.md)**, the same on
+With a VistA in place, follow **[First application tutorial](FIRST-APP.md)**, the same on
 every platform: run an example application's tests, ship it as a KIDS build and
 back it out, then write a module of your own, test-first.
 

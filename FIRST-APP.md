@@ -1,16 +1,16 @@
-# Your first app
+# First application tutorial
 
 Run an example application's tests, ship it as a KIDS build and back it out,
 then write a module of your own, test-first.
 
-You need the toolkit and a local VistA, `myvista`: set them up on
+You need the toolkit and VistA, `myvista`: set them up on
 [a Mac](MAC-VISTA-DEV.md), [Windows](WINDOWS-VISTA-DEV.md) or
 [Linux](LINUX-VISTA-DEV.md). The commands are the same on a Mac, on Linux, and
 in Ubuntu on Windows. On a remote VistA, type its name in place of `myvista`;
 on Windows, see also
-[what differs in PowerShell](WINDOWS-VISTA-DEV.md#your-first-app).
+[what differs in PowerShell](WINDOWS-VISTA-DEV.md#first-application-tutorial).
 
-## Check your VistA
+## Check the VistA instance
 
 Open a new window of the application you type commands in:
 
@@ -20,7 +20,7 @@ Open a new window of the application you type commands in:
   you type every command on this page:
 
 ```powershell
-wsl -d Ubuntu-24.04 --cd '~'
+wsl
 ```
 
 See every VistA this machine knows, and whether it is ready:
@@ -35,7 +35,7 @@ Ask your VistA what it is and what it holds:
 m engine status --instance myvista
 ```
 
-## Test an example
+## Lint and test the example
 
 Copy the `user-card` example, a small VistA application, into your home
 folder and go into it:
@@ -68,7 +68,7 @@ Measure how much of the code the tests cover, at least 85 percent:
 m coverage --instance myvista --min-percent=85 src tests
 ```
 
-## Ship it as a KIDS build
+## Build and install a KIDS build
 
 Build the KIDS file:
 
@@ -104,7 +104,7 @@ v pkg uninstall ZZCARD.kids --instance myvista \
     --commit --verify
 ```
 
-## Write your own module
+## Write a module, test-first
 
 Make a folder for the module and go into it:
 
@@ -140,11 +140,11 @@ folder above this one, often your home folder, has made `m` take that folder
 for the project. Move that file away, delete `~/zzloop`, and create the
 module again.
 
-## The same in VS Code
+## Run the tutorial in VS Code
 
-With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#set-up-vs-code-optional),
-[Windows](WINDOWS-VISTA-DEV.md#set-up-vs-code-optional) or
-[Linux](LINUX-VISTA-DEV.md#set-up-vs-code-optional), open the `user-card`
+With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#set-up-vs-code),
+[Windows](WINDOWS-VISTA-DEV.md#set-up-vs-code) or
+[Linux](LINUX-VISTA-DEV.md#set-up-vs-code), open the `user-card`
 folder in it. On Windows, open it from Ubuntu, with `code .` in that
 folder.
 
@@ -157,7 +157,7 @@ folder.
   Find in Docs (VistA Atlas)**. VistA Atlas lists the manuals that mention
   it.
 
-## Where to go next
+## Next steps
 
 More examples are in `~/vista-toolkit/current`:
 
