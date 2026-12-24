@@ -3,10 +3,12 @@
 Run an example application's tests, ship it as a KIDS build and back it out,
 then write a module of your own, test-first.
 
-You need [the toolkit](README.md#install-the-toolkit) and
-[a local VistA](README.md#install-a-local-vista), `myvista`. The commands are
-the same on a Mac, on Linux, and in Ubuntu on Windows. For a remote VistA, and
-for PowerShell, see [what differs](README.md#your-first-app).
+You need the toolkit and a local VistA, `myvista`: set them up on
+[a Mac](MAC-VISTA-DEV.md), [Windows](WINDOWS-VISTA-DEV.md) or
+[Linux](LINUX-VISTA-DEV.md). The commands are the same on a Mac, on Linux, and
+in Ubuntu on Windows. On a remote VistA, type its name in place of `myvista`;
+on Windows, see also
+[what differs in PowerShell](WINDOWS-VISTA-DEV.md#your-first-app).
 
 ## Check your VistA
 
@@ -140,8 +142,10 @@ module again.
 
 ## The same in VS Code
 
-With [VS Code set up](README.md#set-up-vs-code-optional), open the
-`user-card` folder in it. On Windows, open it from Ubuntu, with `code .` in that
+With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#set-up-vs-code-optional),
+[Windows](WINDOWS-VISTA-DEV.md#set-up-vs-code-optional) or
+[Linux](LINUX-VISTA-DEV.md#set-up-vs-code-optional), open the `user-card`
+folder in it. On Windows, open it from Ubuntu, with `code .` in that
 folder.
 
 - **Run the tests:** open the Testing view, the flask in the left bar, and

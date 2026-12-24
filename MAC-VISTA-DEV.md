@@ -1,60 +1,136 @@
-# VistA development on a Mac
+# The vista-forge toolkit on a Mac
 
-One script sets up a VistA development machine on a Mac with Apple Silicon:
-the vista-forge toolkit, and `myvista`, a disposable VistA that runs on the
-Mac's own processor, with no emulation. It is made from the public
-`worldvista/vehu` image. When you break it, `vista-fresh` replaces it with a
-clean one.
+Everything for a Mac with Apple Silicon, in the order you do it: the toolkit, a
+VistA of your own in Docker, and VS Code.
 
 Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
-## System requirements
+## Contents
 
-- **A Mac with Apple Silicon** (M1 or later). An Intel Mac will not
-  work.
-- **8 GB of memory** or more.
-- **40 GB free disk.**
-- **Administrator rights once,** to install Docker Desktop.
-- **An internet connection.** The script downloads about 1.7 GB.
+- [Prerequisites](#prerequisites)
+- [Install the toolkit](#install-the-toolkit)
+- [Install a local VistA](#install-a-local-vista)
+- [Access a remote VistA (optional)](#access-a-remote-vista-optional)
+- [Set up VS Code (optional)](#set-up-vs-code-optional)
+- [Your first app](#your-first-app)
+- [Work with your local VistA](#work-with-your-local-vista)
+- [Update](#update)
+- [Troubleshooting](#troubleshooting)
+- [Uninstall](#uninstall)
 
 ## Prerequisites
 
-### 1. iTerm
+- **A Mac with Apple Silicon,** M1 or later. Intel Macs are not supported.
+- **8 GB of memory and 40 GB of free disk.**
+- **[iTerm](https://iterm2.com),** where you type every command on this page.
+- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** for
+  Apple Silicon, installed and running. Installing it takes administrator
+  rights.
+- **Optional: [VS Code](https://code.visualstudio.com)** 1.125 or later, started
+  once before you install the toolkit, which adds its extensions to it.
 
-Install [iTerm](https://iterm2.com). You type every command on this page in
-it.
-
-### 2. Docker Desktop (required)
-
-Download **Docker Desktop for Mac with Apple Silicon** from
-<https://www.docker.com/products/docker-desktop/>, install it, and start
-it once, so that it finishes setting itself up. The script needs it
-running.
+If you will use only a remote VistA, you need neither Docker Desktop nor much
+disk space.
 
 Docker Desktop is free for personal use, education, non-commercial open
 source projects and small businesses (fewer than 250 employees and less
-than $10 million a year in revenue). Other organisations need a paid
+than $10 million a year in revenue). Other organizations need a paid
 Docker subscription for it.
 
 To have your VistA copies start whenever you sign in to the Mac, turn on
 **Start Docker Desktop when you sign in to your computer** in Docker
 Desktop's **Settings → General**.
 
-### 3. VS Code (optional)
+## Install the toolkit
 
-Install [VS Code](https://code.visualstudio.com) and start it once before
-you run the script, which adds the toolkit's extensions to it. Afterwards,
-[set up VS Code](README.md#set-up-vs-code-optional).
+If you will install a local VistA, go straight to
+[that section](#install-a-local-vista): its script installs the toolkit too.
 
-## Run the setup script
+Open iTerm and run:
 
-Open iTerm and run this, as your own user:
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
+```
 
-```bash
+It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
+adds the extensions to VS Code if you have it. Open a new iTerm window and
+check it:
+
+```sh
+m --version
+```
+
+<details>
+<summary>Install by hand</summary>
+
+Set `V` to the newest version on the
+[Releases page](https://github.com/vista-forge/toolkit-releases/releases):
+
+```
+V=0.1.27
+U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
+mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
+curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
+curl -fLO $U/SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS
+tar xzf vista-forge-toolkit_${V}_darwin_arm64.tar.gz
+mv vista-forge-toolkit-$V-darwin-arm64 $V && ln -sfn $V current
+rm vista-forge-toolkit_${V}_darwin_arm64.tar.gz SHA256SUMS
+echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.zshrc
+```
+
+Download with `curl`, not a web browser:
+[macOS stops a program](#troubleshooting) that came through a browser.
+
+</details>
+
+<details>
+<summary>Options</summary>
+
+- `--version V`: install release `V` instead of the newest.
+- `--dir DIR`: install under `DIR`.
+- `--from DIR`: install from files you already downloaded, the archive and
+  `SHA256SUMS`.
+- `--no-modify-path`: leave your `PATH` alone and print what to add.
+- `--no-vscode`: leave VS Code alone.
+
+They go after `sh -s --`:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh -s -- --no-vscode
+```
+
+</details>
+
+## Install a local VistA
+
+The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
+VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
+if it is not there, and updates it if a newer release is out.
+
+With Docker Desktop running, open iTerm and run this, as your own user:
+
+```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
 ```
 
-Keep the Mac on power with its lid open until it finishes.
+It downloads about 1.7 GB. Keep the Mac on power with its lid open until it
+finishes. Then open a new iTerm window, so that the toolkit is on your `PATH`,
+and check your VistA:
+
+```bash
+v profile check --all
+```
+
+`myvista` should be ready. Run a line of M on it, and read three entries of
+its OPTION file:
+
+```bash
+m engine exec --instance myvista 'write "hello",!'
+v db rows 19 --max 3 --instance myvista
+```
+
+### What the script does
 
 The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), checks your
 Mac first and changes nothing if something is missing. Then it:
@@ -66,22 +142,168 @@ Mac first and changes nothing if something is missing. Then it:
 4. starts your copy, `myvista`, and adds the `vista-fresh` command to
    `~/.zshrc`.
 
-Options go after `| bash -s --`:
+<details>
+<summary>Options</summary>
+
+They go after `| bash -s --`:
 
 - `--version V`: install toolkit release `V` instead of the newest.
 - `--name NAME`: call your VistA `NAME` instead of `myvista`.
 - `--port N`: publish its RPC Broker on port `N` instead of `9430`.
 - `--help`: print the options and stop.
 
-If a step fails, the script stops and says why. Run it again to carry on
-from there.
+</details>
 
-### Updating
+## Access a remote VistA (optional)
 
-To update, run the script again. A run with a newer release updates the
-toolkit, and `vehu-dev:ready` is made again with its MSL and VSL. Your
-copies are left alone, with your work and the earlier release's MSL and VSL.
-See where each stands:
+If your organization provides an IRIS VistA you may develop on, the same
+commands reach it through the IRIS web interface. Use a VistA you may change,
+never production.
+
+Ask whoever manages it for:
+
+- `<server>`, its web server and port, such as `vista.example.org:52773`;
+- `<namespace>`, the IRIS namespace VistA is in;
+- `<account>`, an IRIS account whose roles grant use of `%Development` and
+  read and write on VistA's database.
+
+`<name>` is the name you choose for it.
+
+Open iTerm and name the VistA:
+
+```sh
+m instance create <name> --engine iris \
+    --url http://<server>/api/atelier/v1/ \
+    --login <name> --set namespace=<namespace>
+```
+
+Store your account. It asks for the password:
+
+```sh
+m instance login set <name> --user <account>
+```
+
+Give it a profile, so that VistA Compass offers it:
+
+```sh
+v profile create <name>
+```
+
+Check that it answers and has MSL, shown as m-stdlib:
+
+```sh
+v profile check --all
+```
+
+If MSL is missing, preview the install, which changes nothing:
+
+```sh
+v pkg install m-stdlib --instance <name>
+```
+
+Then install it. This changes the VistA:
+
+```sh
+v pkg install m-stdlib --instance <name> --commit
+```
+
+## Set up VS Code (optional)
+
+Everything the toolkit does works from the command line. In VS Code, its three
+extensions add:
+
+- **M Language Tools**: lint findings as you type, and your tests run from
+  the Testing view;
+- **VistA Compass**: what each routine in your VistA calls, and what calls it;
+- **VistA Atlas**: the VA's VistA manuals, to search and read.
+
+Installing the toolkit added the extensions. If you installed VS Code later,
+run [the install script](#install-the-toolkit) again. If VS Code was open,
+run **Developer: Reload Window** from its command palette.
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Cmd+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
+
+## Your first app
+
+Follow **[Your first app](FIRST-APP.md)**: run an example application's tests,
+ship it as a KIDS build and back it out, then write a module of your own,
+test-first.
+
+The page works on `myvista`. On a remote VistA, type its `<name>` in place of
+`myvista`.
+
+## Work with your local VistA
+
+### Clean copies
+
+`myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
+nothing you do changes.
+
+| To | Type in iTerm |
+|---|---|
+| Throw `myvista` away and start a clean copy | `vista-fresh` |
+| Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
+| Throw `scratch` away for good | `docker rm -f scratch && m instance remove scratch` |
+| Stop or start a copy | `m engine down --instance myvista`, `m engine up --instance myvista` |
+| Save a copy as it is now, to start from later | `m engine down --instance myvista && docker commit myvista vehu-dev:mine && m engine up --instance myvista` |
+
+A new copy takes a little while to answer; `m instance check myvista` tells
+you when it does. Each copy uses a few GB of disk, and gives them back when
+it is thrown away. Copies start again by themselves with Docker Desktop,
+unless you stopped them.
+
+### The RPC Broker
+
+`myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, on this
+machine alone. CPRS is not part of this setup.
+
+The profile the setup made names one demonstration person, `ten`, who is
+VEHU,TEN. To sign on as that person with `v rpc call`, set
+`VISTA_TEN_ACCESS` and `VISTA_TEN_VERIFY` in your shell to VEHU,TEN's access
+and verify codes. The sign-on greeting lists them:
+
+```
+v db get 8989.3 1 --fields 240 --instance myvista
+```
+
+### Disk space and memory
+
+Docker Desktop's **Settings → Resources** sets how much memory and disk it
+may use. After the setup, this frees Docker's build cache, 11 GB or more. It
+empties all of it, not only this setup's part:
+
+```bash
+docker builder prune -a
+```
+
+## Update
+
+Open iTerm and run the setup script again:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+```
+
+A run with a newer release updates the toolkit, and `vehu-dev:ready` is made
+again with its MSL and VSL. The older release is removed, with anything you
+saved in its folder: keep your own work somewhere else.
+
+If you have no local VistA, run
+[the install script](#install-the-toolkit) again instead.
+
+### Your local VistA
+
+Your copies are left alone, with your work and the earlier release's MSL and
+VSL. See where each stands:
 
 ```bash
 v profile check --all
@@ -107,66 +329,26 @@ that has no name, and asks first:
 docker image prune
 ```
 
-## First steps
+## Troubleshooting
 
-Open a new iTerm window, so that the toolkit is on your `PATH`.
+**The setup script stopped.** It says why. Put that right, then run it again: it
+carries on from there.
 
-Then check your VistA:
+**A command cannot connect to Docker.** Start Docker Desktop.
 
-```bash
-v profile check --all
-```
-
-`myvista` should be ready. Run a line of M on it, and read three entries of
-its OPTION file:
+**Your VistA does not answer.** A new copy takes a little while. Ask whether it
+is up:
 
 ```bash
-m engine exec --instance myvista 'write "hello",!'
-v db rows 19 --max 3 --instance myvista
+m instance check myvista
 ```
 
-Now write [your first app](FIRST-APP.md).
+**A program stops with only the word `killed`.** The toolkit was downloaded with
+a web browser. The programs are not signed by Apple, and macOS stops them. Run
+this in the unpacked folder:
 
-## A disposable VistA
-
-`myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
-nothing you do changes.
-
-| To | Type in iTerm |
-|---|---|
-| Throw `myvista` away and start a clean copy | `vista-fresh` |
-| Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
-| Throw `scratch` away for good | `docker rm -f scratch && m instance remove scratch` |
-| Stop or start a copy | `m engine down --instance myvista`, `m engine up --instance myvista` |
-| Save a copy as it is now, to start from later | `m engine down --instance myvista && docker commit myvista vehu-dev:mine && m engine up --instance myvista` |
-
-A new copy takes a little while to answer; `m instance check myvista` tells
-you when it does. Each copy uses a few GB of disk, and gives them back when
-it is thrown away. Copies start again by themselves with Docker Desktop,
-unless you stopped them.
-
-## The RPC Broker
-
-`myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, on this
-machine alone. CPRS is not part of this setup.
-
-The profile the setup made names one demonstration person, `ten`, who is
-VEHU,TEN. To sign on as that person with `v rpc call`, set
-`VISTA_TEN_ACCESS` and `VISTA_TEN_VERIFY` in your shell to VEHU,TEN's access
-and verify codes. The sign-on greeting lists them:
-
-```
-v db get 8989.3 1 --fields 240 --instance myvista
-```
-
-## Disk space and memory
-
-Docker Desktop's **Settings → Resources** sets how much memory and disk it
-may use. After the setup, this frees Docker's build cache, 11 GB or more. It
-empties all of it, not only this setup's part:
-
-```bash
-docker builder prune -a
+```sh
+xattr -dr com.apple.quarantine .
 ```
 
 ## Uninstall
