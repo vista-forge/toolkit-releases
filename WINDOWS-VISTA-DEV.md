@@ -121,7 +121,7 @@ m engine exec --instance myvista 'write "hello",!'
 v db rows 19 --max 3 --instance myvista
 ```
 
-Now follow [the first hour](FIRST-HOUR.md).
+Now write [your first app](FIRST-APP.md).
 
 ## A disposable VistA
 

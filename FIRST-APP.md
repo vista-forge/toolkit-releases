@@ -1,13 +1,12 @@
-# The first hour
+# Your first app
 
-From a new VistA to code of your own: run an example's tests, ship it as a
-KIDS build and back it out, then write a module test-first.
+Run an example application's tests, ship it as a KIDS build and back it out,
+then write a module of your own, test-first.
 
-You need `myvista`, which
-[the setup script](README.md#install-the-vista-development-machine) makes on your
-own machine. The commands are the same on a Mac, on Linux, and in Ubuntu on
-Windows. To use your organization's IRIS VistA instead,
-[connect to it first](README.md#develop-on-a-remote-iris-vista-optional).
+You need [the toolkit](README.md#install-the-toolkit) and
+[a local VistA](README.md#install-a-local-vista), `myvista`. The commands are
+the same on a Mac, on Linux, and in Ubuntu on Windows. For a remote VistA, and
+for PowerShell, see [what differs](README.md#your-first-app).
 
 ## Check your VistA
 

@@ -14,28 +14,29 @@ download:
   KIDS build;
 - **`AGENTS.md`,** a page for an AI assistant working with you.
 
-One script sets up the toolkit and `myvista`, a disposable VistA on your
-own Mac, Windows or Linux machine. Everything here runs on it.
+You work on a local VistA, which runs on your own Mac, Windows or Linux
+machine, or on a remote IRIS VistA your organization provides. The sections
+below are in the order you do them.
 
 ## Contents
 
 - [Prerequisites](#prerequisites)
-- [The first hour](#the-first-hour)
 - [Install the toolkit](#install-the-toolkit)
-- [Install the VistA development machine](#install-the-vista-development-machine)
-- [Develop on a remote IRIS VistA (optional)](#develop-on-a-remote-iris-vista-optional)
+- [Install a local VistA](#install-a-local-vista)
+- [Access a remote VistA (optional)](#access-a-remote-vista-optional)
+- [Your first app](#your-first-app)
 - [License and source](#license-and-source)
 - [Questions and issues](#questions-and-issues)
 
 ## Prerequisites
 
-These are for the toolkit and `myvista` together. The toolkit by itself needs
-little disk space, and no Docker when your VistA is an IRIS one.
+These cover the toolkit and a local VistA. If you will use only a remote
+VistA, you need neither Docker nor WSL, and little disk space.
 
 <details>
-<summary><b>Mac (Apple Silicon)</b></summary>
+<summary><b>Mac</b></summary>
 
-- An M1 or later. Intel Macs are not supported.
+- Apple Silicon, M1 or later. Intel Macs are not supported.
 - 8 GB of memory and 40 GB of free disk.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/),
   installed and running.
@@ -44,9 +45,10 @@ little disk space, and no Docker when your VistA is an IRIS one.
 </details>
 
 <details>
-<summary><b>Windows 11 (WSL)</b></summary>
+<summary><b>Windows</b></summary>
 
-- A 64-bit Intel or AMD processor, with virtualization turned on.
+- Windows 11 on a 64-bit Intel or AMD processor, with virtualization turned
+  on.
 - 16 GB of memory and 30 GB of free disk on drive C.
 - WSL with Ubuntu 24.04. In PowerShell, run as administrator:
 
@@ -57,43 +59,29 @@ little disk space, and no Docker when your VistA is an IRIS one.
 - Optional: [VS Code](https://code.visualstudio.com) on Windows, with its
   WSL extension.
 
-The setup script installs Docker in Ubuntu.
+You do not install Docker yourself: the local VistA's setup script puts it in
+Ubuntu.
 
 </details>
 
 <details>
-<summary><b>Linux (Intel or AMD)</b></summary>
+<summary><b>Linux</b></summary>
 
 - A 64-bit Intel or AMD processor. ARM is not supported.
 - 8 GB of memory and 30 GB of free disk.
-- Ubuntu or Debian, where the setup script installs Docker with `sudo`; or
-  another distribution with Docker installed and running.
+- Ubuntu or Debian, where the local VistA's setup script installs Docker with
+  `sudo`; or another distribution with Docker installed and running.
 - Optional: [VS Code](https://code.visualstudio.com).
 
 </details>
 
-## The first hour
-
-[Set up `myvista`](#install-the-vista-development-machine), then follow
-**[The first hour](FIRST-HOUR.md)**. It takes you from a new VistA to code
-of your own: run an example's tests, ship it as a KIDS build and back it
-out, then write a module test-first.
-
 ## Install the toolkit
 
-Want `myvista` too? Go to
-[Install the VistA development machine](#install-the-vista-development-machine):
-its script installs the toolkit for you.
-
-Install the toolkit by itself to work on a VistA you already have. When it
-is done, open a new terminal and check it with `m --version`. The
-[start page](https://vista-forge.github.io/forge-docs/start/) then takes you
-from naming your VistA to running tests on it. To update, run the same
-script again. That removes the older release, with anything you saved in its
-folder: keep your own work somewhere else.
+To update later, run the same script again. That removes the older release,
+with anything you saved in its folder: keep your own work somewhere else.
 
 <details>
-<summary><b>Mac (Apple Silicon)</b></summary>
+<summary><b>Mac</b></summary>
 
 In Terminal:
 
@@ -102,7 +90,11 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
-adds the extensions to VS Code if you have it.
+adds the extensions to VS Code if you have it. Check it in a new terminal:
+
+```sh
+m --version
+```
 
 <details>
 <summary>Install by hand</summary>
@@ -111,7 +103,7 @@ Set `V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```
-V=0.1.26
+V=0.1.27
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -133,17 +125,46 @@ xattr -dr com.apple.quarantine .
 
 </details>
 
+<details>
+<summary>Options</summary>
+
+- `--version V`: install release `V` instead of the newest.
+- `--dir DIR`: install under `DIR`.
+- `--from DIR`: install from files you already downloaded, the archive and
+  `SHA256SUMS`.
+- `--no-modify-path`: leave your `PATH` alone and print what to add.
+- `--no-vscode`: leave VS Code alone.
+
+They go after `sh -s --`:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh -s -- --no-vscode
+```
+
+</details>
+
 </details>
 
 <details>
-<summary><b>Windows (Intel or AMD)</b></summary>
+<summary><b>Windows</b></summary>
 
-This is for working in PowerShell on an IRIS VistA. For `myvista`, use
-the Windows 11 setup under
-[Install the VistA development machine](#install-the-vista-development-machine),
-which puts the toolkit in Ubuntu.
+Install it where you will work: in Ubuntu for a local VistA, in PowerShell
+for a remote one, or in both.
 
-In Windows PowerShell:
+**In Ubuntu:**
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. Check
+it in a new Ubuntu window:
+
+```sh
+m --version
+```
+
+**In PowerShell:**
 
 ```powershell
 irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1 | iex
@@ -158,13 +179,13 @@ m --version
 ```
 
 <details>
-<summary>Install by hand</summary>
+<summary>Install by hand in PowerShell</summary>
 
 Set `$V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```powershell
-$V = '0.1.26'
+$V = '0.1.27'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-toolkit"
@@ -187,10 +208,28 @@ $p = [Environment]::GetEnvironmentVariable('Path', 'User')
 
 </details>
 
+<details>
+<summary>Options in PowerShell</summary>
+
+- `-Version V`: install release `V` instead of the newest.
+- `-Dir DIR`: install under `DIR`.
+- `-From DIR`: install from files you already downloaded, the archive and
+  `SHA256SUMS`.
+- `-NoModifyPath`: leave your `Path` alone and print what to add.
+- `-NoVSCode`: leave VS Code alone.
+
+They go after the script block:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -NoVSCode
+```
+
+</details>
+
 </details>
 
 <details>
-<summary><b>Linux (Intel or AMD)</b></summary>
+<summary><b>Linux</b></summary>
 
 In a terminal:
 
@@ -199,7 +238,11 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
-adds the extensions to VS Code if you have it.
+adds the extensions to VS Code if you have it. Check it in a new terminal:
+
+```sh
+m --version
+```
 
 <details>
 <summary>Install by hand</summary>
@@ -208,7 +251,7 @@ Set `V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```
-V=0.1.26
+V=0.1.27
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
@@ -222,71 +265,76 @@ echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.bashrc
 
 </details>
 
-</details>
-
 <details>
-<summary><b>Script options</b></summary>
+<summary>Options</summary>
 
-| Mac and Linux | Windows | What it does |
-|---|---|---|
-| `--version V` | `-Version V` | installs release `V` instead of the newest |
-| `--dir DIR` | `-Dir DIR` | installs under `DIR` |
-| `--from DIR` | `-From DIR` | installs from files you already downloaded: the archive and `SHA256SUMS` |
-| `--no-modify-path` | `-NoModifyPath` | leaves your `PATH` alone and prints what to add |
-| `--no-vscode` | `-NoVSCode` | leaves VS Code alone |
+- `--version V`: install release `V` instead of the newest.
+- `--dir DIR`: install under `DIR`.
+- `--from DIR`: install from files you already downloaded, the archive and
+  `SHA256SUMS`.
+- `--no-modify-path`: leave your `PATH` alone and print what to add.
+- `--no-vscode`: leave VS Code alone.
 
-On a Mac or Linux, options go after `sh -s --`:
+They go after `sh -s --`:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --no-vscode
 ```
 
-On Windows, they go after the script block:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -NoVSCode
-```
+</details>
 
 </details>
 
-## Install the VistA development machine
+## Install a local VistA
 
-One script installs the toolkit and `myvista`, a VistA of your own in
-Docker. It is made from the public `worldvista/vehu` image, with MSL and VSL
-already installed. Break it as you like: `vista-fresh` replaces it with a
-clean one in seconds.
-
-When it is done, follow [the first hour](FIRST-HOUR.md).
+The setup script downloads the public `worldvista/vehu` VistA, installs MSL
+and VSL on it, and starts it in Docker as `myvista`. Break it as you like:
+`vista-fresh` replaces it with a clean one in seconds. The script also
+installs the toolkit if it is not there, and updates it if a newer release is
+out.
 
 <details>
-<summary><b>Mac (Apple Silicon)</b></summary>
+<summary><b>Mac</b></summary>
 
-Install Docker Desktop and start it. Then, in Terminal:
+With Docker Desktop running, in Terminal:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
 ```
 
-Details: [VistA development on a Mac](MAC-VISTA-DEV.md).
+Open a new Terminal window. Then check that `myvista` is ready:
+
+```sh
+v profile check --all
+```
+
+Options, updating, editor setup and uninstall:
+[VistA development on a Mac](MAC-VISTA-DEV.md).
 
 </details>
 
 <details>
-<summary><b>Windows 11 (WSL)</b></summary>
+<summary><b>Windows</b></summary>
 
-Install WSL with Ubuntu. Then, in Ubuntu:
+In Ubuntu:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
 ```
 
-Details, with the WSL steps:
+Open a new Ubuntu window. Then check that `myvista` is ready:
+
+```sh
+v profile check --all
+```
+
+Options, updating, editor setup and uninstall:
 [VistA development on Windows](WINDOWS-VISTA-DEV.md).
 
 </details>
 
 <details>
-<summary><b>Linux (Intel or AMD)</b></summary>
+<summary><b>Linux</b></summary>
 
 In a terminal:
 
@@ -294,16 +342,23 @@ In a terminal:
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
 ```
 
-Details: [VistA development on Linux](LINUX-VISTA-DEV.md).
+Open a new terminal. If the script installed Docker, log out and in again
+first. Then check that `myvista` is ready:
+
+```sh
+v profile check --all
+```
+
+Options, updating, editor setup and uninstall:
+[VistA development on Linux](LINUX-VISTA-DEV.md).
 
 </details>
 
-## Develop on a remote IRIS VistA (optional)
+## Access a remote VistA (optional)
 
 If your organization provides an IRIS VistA you may develop on, the same
-commands reach it through the IRIS web interface. You name it once, then
-type that name after `--instance` in place of `myvista`. Use a VistA you may
-change, never production.
+commands reach it through the IRIS web interface. Use a VistA you may change,
+never production.
 
 Ask whoever manages it for:
 
@@ -314,7 +369,8 @@ Ask whoever manages it for:
 
 `<name>` is the name you choose for it.
 
-### On a Mac or Linux
+<details>
+<summary><b>Mac</b></summary>
 
 Name the VistA:
 
@@ -354,14 +410,12 @@ Then install it. This changes the VistA:
 v pkg install m-stdlib --instance <name> --commit
 ```
 
-Now follow [the first hour](FIRST-HOUR.md), with `<name>` in place of
-`myvista`.
+</details>
 
-### On Windows
+<details>
+<summary><b>Windows</b></summary>
 
-Work in PowerShell, with
-[the toolkit for Windows](#install-the-toolkit). PowerShell
-continues a line with a backtick, so name the VistA like this:
+In PowerShell, name the VistA:
 
 ```powershell
 m instance create <name> --engine iris `
@@ -369,10 +423,93 @@ m instance create <name> --engine iris `
     --login <name> --set namespace=<namespace>
 ```
 
-The other steps above are the same in PowerShell. Then follow
-[the first hour](FIRST-HOUR.md), with `<name>` in place of `myvista`, and a
-backtick wherever a line ends with `\`. Copy the example with these lines
-instead:
+Store your account. It asks for the password:
+
+```powershell
+m instance login set <name> --user <account>
+```
+
+Give it a profile, so that VistA Compass offers it:
+
+```powershell
+v profile create <name>
+```
+
+Check that it answers and has MSL, shown as m-stdlib:
+
+```powershell
+v profile check --all
+```
+
+If MSL is missing, preview the install, which changes nothing:
+
+```powershell
+v pkg install m-stdlib --instance <name>
+```
+
+Then install it. This changes the VistA:
+
+```powershell
+v pkg install m-stdlib --instance <name> --commit
+```
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+Name the VistA:
+
+```sh
+m instance create <name> --engine iris \
+    --url http://<server>/api/atelier/v1/ \
+    --login <name> --set namespace=<namespace>
+```
+
+Store your account. It asks for the password:
+
+```sh
+m instance login set <name> --user <account>
+```
+
+Give it a profile, so that VistA Compass offers it:
+
+```sh
+v profile create <name>
+```
+
+Check that it answers and has MSL, shown as m-stdlib:
+
+```sh
+v profile check --all
+```
+
+If MSL is missing, preview the install, which changes nothing:
+
+```sh
+v pkg install m-stdlib --instance <name>
+```
+
+Then install it. This changes the VistA:
+
+```sh
+v pkg install m-stdlib --instance <name> --commit
+```
+
+</details>
+
+## Your first app
+
+With a VistA in place, follow **[Your first app](FIRST-APP.md)**: run an
+example application's tests, ship it as a KIDS build and back it out, then
+write a module of your own, test-first.
+
+The page works on `myvista`, with the same commands on every system; on
+Windows, type them in Ubuntu. On a remote VistA, type its `<name>` in place of
+`myvista`.
+
+In PowerShell, end a line that continues with a backtick, where the page has
+`\`. Copy the example with these lines:
 
 ```powershell
 $T = Split-Path (Get-Command m.exe).Path
