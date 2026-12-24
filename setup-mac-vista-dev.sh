@@ -63,7 +63,10 @@
 #
 # Every step looks first for what it would make and leaves it alone if it
 # is already there, so after a failure, running the line again carries on
-# from where it stopped.
+# from where it stopped. Two things are brought up to date when it is run
+# again with a newer toolkit release: vehu-dev:ready is made again with that
+# release's MSL and VSL, and the copy's profile gains what it lacks. The
+# copy itself is never touched.
 #
 # WHY IT IS BUILT THIS WAY
 #
@@ -89,30 +92,6 @@
 #     can swallow the rest of it from the pipe.
 #   - It is written for the bash the Mac ships, version 3.2, and the
 #     vista-fresh it writes works in zsh and bash alike.
-#
-# HOW IT WAS TESTED (2026-12-10, toolkit release 0.1.11)
-#
-#   - `make check` in the toolkit repository runs it as far as its help and
-#     its refusals: not a Mac, an Intel Mac, as root, Docker not running,
-#     no buildx, too little space, an unknown option, a bad name, a bad
-#     port (internal/install/macsetup_test.go).
-#   - End to end, on a Mac with an M1 and 8 GB of memory, macOS 26 and
-#     Docker Desktop (its Linux given 4 GB), piped into bash as the page
-#     says, under an empty home folder and an empty environment: it
-#     installed the toolkit, built vehu-dev:arm and vehu-dev:ready and
-#     started myvista, in 718 seconds, with the vehu image already
-#     downloaded. In a new zsh, the page's first steps all worked, MSL's
-#     36 test suites passed (8227 assertions, none failed), the broker
-#     answered the RPC Broker's handshake, and vista-fresh replaced a copy
-#     in which a global had been set by one in which it had not. With the
-#     images removed it built them again, in 356 seconds from Docker's
-#     build cache, and a second run then left everything as it was, in 9
-#     seconds. The images and the copy took about 13 GB inside Docker, and
-#     Docker's build cache kept at least 11 GB more.
-#
-#   Not yet tried: a Mac with nothing downloaded at all, Colima or another
-#   Docker in place of Docker Desktop, a restart of the Mac, and CPRS
-#   reaching the broker port.
 
 # main [OPTIONS]: the checks, then each step. Stops at the first command
 # that fails (set -e), at an unset variable (set -u), and at a failure
@@ -190,7 +169,7 @@ EOF
 	[ -z "$version" ] || [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--version takes a release number such as 0.1.11: $version"
 
 	# ---- Checks, before anything changes -----------------------------------
-	[ "$(uname -s)" = Darwin ] || die "this runs on a Mac with Apple Silicon; this is $(uname -s). On Windows, follow WINDOWS-VISTA-DEV.md; on Linux, the toolkit's start page"
+	[ "$(uname -s)" = Darwin ] || die "this runs on a Mac with Apple Silicon; this is $(uname -s). On Windows, follow WINDOWS-VISTA-DEV.md; on Linux, LINUX-VISTA-DEV.md"
 	# A Terminal set to open under Rosetta reports x86_64 on Apple Silicon.
 	[ "$(uname -m)" = arm64 ] || die "this needs a Mac with Apple Silicon (M1 or later); this one reports $(uname -m). On an Apple Silicon Mac, turn off Open using Rosetta in Terminal's Get Info"
 	# Everything belongs to the developer's own user, who uses it daily.
@@ -199,9 +178,15 @@ EOF
 	docker info >/dev/null 2>&1 || die "Docker is not running: start Docker Desktop, wait until it says it is running, and run this again"
 	docker buildx version >/dev/null 2>&1 || die "Docker's build tool, buildx, is missing: Docker Desktop includes it, so start Docker Desktop once, and run this again"
 	# Docker Desktop keeps its images in one file on the Mac's own disk.
+	# Once vehu is there for ARM, most of the room is already taken, so a
+	# second run skips the check.
 	local free_gb
-	free_gb=$(df -Pk "$HOME" | awk 'NR==2 {print int($4 / 1048576)}')
-	[ "$free_gb" -ge $NEED_GB ] || die "this needs about $NEED_GB GB free on the Mac's disk for Docker and VistA; $free_gb GB is free"
+	if docker image inspect "$BASE" >/dev/null 2>&1; then
+		say "Skipped the free-space check: vehu is already downloaded."
+	else
+		free_gb=$(df -Pk "$HOME" | awk 'NR==2 {print int($4 / 1048576)}')
+		[ "$free_gb" -ge $NEED_GB ] || die "this needs about $NEED_GB GB free on the Mac's disk for Docker and VistA; $free_gb GB is free"
+	fi
 	# vista-fresh goes in the start-up file of the developer's shell, the
 	# same one install-mac.sh puts the toolkit's PATH line in.
 	local rc
@@ -217,7 +202,7 @@ EOF
 	say "  - in Docker, the public images worldvista/vehu (its build of 2026-11-18) and $YDB"
 	say "  - the image $BASE: vehu's VistA on YottaDB for Apple Silicon"
 	say "  - the image $READY: $BASE with MSL, its native helpers and VSL"
-	say "  - in VS Code, if it is installed, the toolkit's extensions M Language Tools and VistA Compass"
+	say "  - in VS Code, if it is installed, the toolkit's extensions M Language Tools, VistA Compass and VistA Atlas"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
 	if [ -n "$rc" ]; then
 		say "  - vista-fresh, a few lines in $rc"
@@ -322,8 +307,21 @@ EOF
 	#   - `v pkg verify` checks every routine and record the build installed.
 	#   - `m engine down` stops the database cleanly, so the saved image
 	#     starts without recovery.
+	# The image carries the toolkit release it was made with, in the label
+	# vista-forge.toolkit. One made with another release, or before images
+	# had the label, holds that release's MSL and VSL, so it is made again:
+	# vista-fresh would otherwise take a copy backwards. The name moves to
+	# the new image only at the end, so a failure leaves the old one in use.
+	# The old one is kept without a name, since copies may be running on it.
 	# A build container left behind by a failed run is removed first.
-	if ! docker image inspect "$READY" >/dev/null 2>&1; then
+	local release made_with outdated=no
+	release=$(basename "$(cd "$tk" && pwd -P)")
+	made_with=$(docker image inspect -f '{{index .Config.Labels "vista-forge.toolkit"}}' "$READY" 2>/dev/null) || made_with=''
+	if [ "$made_with" != "$release" ]; then
+		if docker image inspect "$READY" >/dev/null 2>&1; then
+			outdated=yes
+			say "$READY was made with another toolkit release: making it again with $release."
+		fi
 		local b=vista-forge-build
 		docker rm -f "$b" >/dev/null 2>&1 || true
 		m instance remove "$b" >/dev/null 2>&1 || true
@@ -340,10 +338,20 @@ EOF
 			v pkg verify v-stdlib --instance "$b"
 		)
 		m engine down --instance "$b"
-		docker commit "$b" "$READY" >/dev/null
+		# Docker failed here once with "invalid tar header", then saved the
+		# same container every time it was asked again (Docker 29.1.3).
+		docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$READY" >/dev/null || {
+			say "Docker did not save it. Trying once more."
+			docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$READY" >/dev/null
+		}
 		docker rm "$b" >/dev/null
 		m instance remove "$b"
 		say "Saved $READY."
+		if [ $outdated = yes ]; then
+			say "The image it replaces was kept without a name. Once no copy runs on it, this frees its space:"
+			say "    docker image prune"
+			say ""
+		fi
 	fi
 
 	# Step 6, vista-fresh, in the shell's start-up file, once (the marker
@@ -381,19 +389,37 @@ EOF
 	# offers only the instances a profile names. It needs no sign-on. The
 	# profile names the Broker address published above and one person,
 	# `ten`, by the names of two variables the person sets in their own
-	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. With
+	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. A
+	# profile already there gains what it lacks, as one made by a release
+	# before 0.1.13 lacks both, and nothing it holds is changed. With
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
+		if [ $outdated = yes ]; then
+			say "It keeps the MSL and VSL it had. This says how to bring them up to date:"
+			say "    v profile check --all"
+			say ""
+		fi
 	else
 		docker run -d --name "$name" --restart unless-stopped -p "127.0.0.1:$port:9430" "$READY" >/dev/null
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
-	v profile inspect "$name" >/dev/null 2>&1 ||
+	if v profile inspect "$name" >/dev/null 2>&1; then
+		local profile broker
+		profile=$(v profile inspect "$name" -o json)
+		if [[ $profile != *'"broker":'* ]]; then
+			broker=$(docker port "$name" 9430/tcp 2>/dev/null | head -n 1) || broker=''
+			[ -z "$broker" ] || v profile update "$name" --broker "$broker"
+		fi
+		if [[ $profile != *'"accessEnv":'* ]]; then
+			v profile update "$name" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+		fi
+	else
 		v profile create "$name" --broker "127.0.0.1:$port" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+	fi
 	m instance list -o json | grep '"default": true' >/dev/null ||
 		m instance use "$name"
 	wait_for "$name"

@@ -54,14 +54,15 @@
 #
 # Every step looks first for what it would make and leaves it alone if it
 # is already there, so after a failure, running the line again carries on
-# from where it stopped.
+# from where it stopped. Two things are brought up to date when it is run
+# again with a newer toolkit release: vehu-dev:ready is made again with that
+# release's MSL and VSL, and the copy's profile gains what it lacks. The
+# copy itself is never touched.
 #
 # WHY IT IS BUILT THIS WAY
 #
-#   - Bash inside Ubuntu, not PowerShell on Windows. An earlier version
-#     installed WSL itself from PowerShell, which needed administrator
-#     rights, a restart in the middle and handling of the Linux password.
-#     Installing WSL by hand puts the developer in control of the one
+#   - Bash inside Ubuntu, not PowerShell on Windows. Installing WSL needs
+#     administrator rights and may restart Windows. Doing that by hand puts the developer in control of the one
 #     change to Windows, and leaves this script with ordinary Linux work.
 #   - Docker from Ubuntu's packages, not Docker Desktop: it is free for any
 #     use, needs nothing on Windows, and lives and dies with Ubuntu.
@@ -76,42 +77,6 @@
 #     whole script from the pipe before any of it runs, so a dropped
 #     download can never run half a script, and nothing the script starts
 #     can swallow the rest of it from the pipe.
-#
-# HOW IT WAS TESTED (2026-12-08, toolkit release 0.1.10; in WSL 2026-12-15)
-#
-#   - In WSL2 with Ubuntu 24.04 on a Windows 11 Pro laptop (32 GB): run
-#     first with release 0.1.18, then 0.1.19; it installed Docker, with
-#     sudo asking for the Ubuntu password. On 2026-12-15, with 0.1.19,
-#     the page's first steps worked, MSL's 36 test suites passed (8227
-#     assertions, none failed), a second run left everything as it was,
-#     vista-fresh started a second copy that answered, myvista started
-#     again by itself after `wsl --shutdown`, and Windows opened a
-#     connection to the broker port on 127.0.0.1:9430.
-#   - `make check` in the toolkit repository runs it as far as its help and
-#     its refusals: outside WSL, as root, an unknown option, a bad name, a
-#     bad port (internal/install/wslsetup_test.go).
-#   - End to end, in a new Ubuntu 24.04 cloud image in a VirtualBox virtual
-#     machine (8 GB of memory, 4 processors) standing in for WSL: a fake
-#     `uname` reported WSL's kernel name, and an empty /mnt/c stood in for
-#     drive C. Unchanged, the script first refused, because that machine
-#     was not WSL. With the stand-ins, the published one line installed
-#     docker.io, added the user to the docker group, carried on under sg in
-#     the same run, installed the toolkit, downloaded vehu, built
-#     vehu-dev:ready and started myvista, in 403 seconds. Ubuntu's disk use
-#     went from 1.7 GB to 19 GB. In a new login, the page's first steps all
-#     worked, MSL's 36 test suites passed (8192 assertions, none failed),
-#     the broker port accepted a connection, and vista-fresh replaced a
-#     copy in which a global had been set by one in which it had not. A
-#     second run left everything as it was, and after a restart of the
-#     machine myvista started again by itself.
-#   - Before that, on a Linux machine that already had Docker, with a
-#     throwaway home folder, the name wslcheck and port 19439: the same
-#     results for the steps after Docker, plus a second copy started beside
-#     the first and the page's line that saves a copy as an image.
-#
-#   Not yet tried: CPRS or anything else on Windows signing on through
-#   the broker port, and a run after removing the copies and
-#   vehu-dev:ready to take a newer release's MSL and VSL.
 
 # main [OPTIONS]: the checks, Docker, and then setup_rest, below, for the
 # rest. Stops at the first command that fails (set -e), at an unset
@@ -136,7 +101,7 @@ Sets up a VistA development machine in Ubuntu in WSL2: Docker, the
 vista-forge toolkit, and a disposable VistA (vehu) to work on.
 
 Options (after `| bash -s --` when the script is piped):
-  --version V   install toolkit release V, such as 0.1.10, instead of the
+  --version V   install toolkit release V, such as 0.1.11, instead of the
                 newest
   --name NAME   call your VistA copy, its container and its instance NAME
                 instead of myvista
@@ -158,7 +123,7 @@ EOF
 	while [ $# -gt 0 ]; do
 		case $1 in
 		--version)
-			[ $# -ge 2 ] || die "--version needs a release, such as 0.1.10"
+			[ $# -ge 2 ] || die "--version needs a release, such as 0.1.11"
 			version=${2#v}
 			shift 2
 			;;
@@ -181,7 +146,7 @@ EOF
 	done
 	[[ $name =~ ^[a-z][a-z0-9_-]*$ ]] || die "--name takes lower-case letters, digits, - and _, starting with a letter: $name"
 	[[ $port =~ ^[1-9][0-9]{0,4}$ ]] && [ "$port" -le 65535 ] || die "--port takes a port number from 1 to 65535: $port"
-	[ -z "$version" ] || [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--version takes a release number such as 0.1.10: $version"
+	[ -z "$version" ] || [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--version takes a release number such as 0.1.11: $version"
 
 	# ---- Checks, before anything changes -----------------------------------
 	# WSL's Linux kernel names itself "...-microsoft-standard-WSL2"; that is
@@ -189,7 +154,7 @@ EOF
 	[ "$(uname -s)" = Linux ] || die "this runs in Ubuntu in WSL2 on Windows; this is $(uname -s)"
 	case $(uname -r) in
 	*[Mm]icrosoft*) ;;
-	*) die "this is not Ubuntu in WSL: on another Linux, follow the toolkit's start page instead" ;;
+	*) die "this is not Ubuntu in WSL: on another Linux, follow LINUX-VISTA-DEV.md instead" ;;
 	esac
 	case $(uname -m) in
 	x86_64 | amd64) ;;
@@ -203,8 +168,12 @@ EOF
 	# systemd turned on; an older or hand-made one may not.
 	[ -d /run/systemd/system ] || die "systemd is not running, and Docker needs it: put the two lines [boot] and systemd=true in /etc/wsl.conf, run wsl --shutdown in PowerShell, open Ubuntu again and run this again"
 	# Ubuntu's disk is a file on drive C, which WSL shows as /mnt/c, so the
-	# space Ubuntu can grow into is the space free on drive C.
-	if [ -d /mnt/c ]; then
+	# space Ubuntu can grow into is the space free on drive C. Once vehu is
+	# downloaded most of the room is already taken, so a second run skips
+	# the check.
+	if docker image inspect "$BASE" >/dev/null 2>&1; then
+		say "Skipped the free-space check: vehu is already downloaded."
+	elif [ -d /mnt/c ]; then
 		local free_gb
 		free_gb=$(df -Pk /mnt/c | awk 'NR==2 {print int($4 / 1048576)}')
 		[ "$free_gb" -ge $NEED_GB ] || die "this needs about $NEED_GB GB free on drive C for Docker and VistA; $free_gb GB is free"
@@ -316,8 +285,21 @@ setup_rest() {
 	#   - `v pkg verify` checks every routine and record the build installed.
 	#   - `m engine down` stops the database cleanly, so the saved image
 	#     starts without recovery.
+	# The image carries the toolkit release it was made with, in the label
+	# vista-forge.toolkit. One made with another release, or before images
+	# had the label, holds that release's MSL and VSL, so it is made again:
+	# vista-fresh would otherwise take a copy backwards. The name moves to
+	# the new image only at the end, so a failure leaves the old one in use.
+	# The old one is kept without a name, since copies may be running on it.
 	# A build container left behind by a failed run is removed first.
-	if ! docker image inspect "$ready" >/dev/null 2>&1; then
+	local release made_with outdated=no
+	release=$(basename "$(cd "$tk" && pwd -P)")
+	made_with=$(docker image inspect -f '{{index .Config.Labels "vista-forge.toolkit"}}' "$ready" 2>/dev/null) || made_with=''
+	if [ "$made_with" != "$release" ]; then
+		if docker image inspect "$ready" >/dev/null 2>&1; then
+			outdated=yes
+			say "$ready was made with another toolkit release: making it again with $release."
+		fi
 		local b=vista-forge-build
 		docker rm -f "$b" >/dev/null 2>&1 || true
 		m instance remove "$b" >/dev/null 2>&1 || true
@@ -334,10 +316,20 @@ setup_rest() {
 			v pkg verify v-stdlib --instance "$b"
 		)
 		m engine down --instance "$b"
-		docker commit "$b" "$ready" >/dev/null
+		# Docker failed here once with "invalid tar header", then saved the
+		# same container every time it was asked again (Docker 29.1.3).
+		docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$ready" >/dev/null || {
+			say "Docker did not save it. Trying once more."
+			docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$ready" >/dev/null
+		}
 		docker rm "$b" >/dev/null
 		m instance remove "$b"
 		say "Saved $ready."
+		if [ $outdated = yes ]; then
+			say "The image it replaces was kept without a name. Once no copy runs on it, this frees its space:"
+			say "    docker image prune"
+			say ""
+		fi
 	fi
 
 	# Step 7, vista-fresh, in ~/.bashrc, once (the marker comment says it is
@@ -370,19 +362,37 @@ EOF
 	# offers only the instances a profile names. It needs no sign-on. The
 	# profile names the Broker address published above and one person,
 	# `ten`, by the names of two variables the person sets in their own
-	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. With
+	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. A
+	# profile already there gains what it lacks, as one made by a release
+	# before 0.1.13 lacks both, and nothing it holds is changed. With
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
+		if [ $outdated = yes ]; then
+			say "It keeps the MSL and VSL it had. This says how to bring them up to date:"
+			say "    v profile check --all"
+			say ""
+		fi
 	else
 		docker run -d --name "$name" --restart unless-stopped -p "127.0.0.1:$port:9430" "$ready" >/dev/null
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
-	v profile inspect "$name" >/dev/null 2>&1 ||
+	if v profile inspect "$name" >/dev/null 2>&1; then
+		local profile broker
+		profile=$(v profile inspect "$name" -o json)
+		if [[ $profile != *'"broker":'* ]]; then
+			broker=$(docker port "$name" 9430/tcp 2>/dev/null | head -n 1) || broker=''
+			[ -z "$broker" ] || v profile update "$name" --broker "$broker"
+		fi
+		if [[ $profile != *'"accessEnv":'* ]]; then
+			v profile update "$name" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+		fi
+	else
 		v profile create "$name" --broker "127.0.0.1:$port" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+	fi
 	m instance list -o json | grep '"default": true' >/dev/null ||
 		m instance use "$name"
 	wait_for "$name"

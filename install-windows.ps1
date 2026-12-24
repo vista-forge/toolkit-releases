@@ -279,5 +279,18 @@ Options, given after the script block when the script comes from the web:
         Say 'm and v work in this window now, and in every new one.'
         $read = 'Then read'
     }
-    Say "$read $dest\README.md: what you need besides the toolkit, and where to start."
+    Say "$read $dest\README.md: the prerequisites, and where to start."
+
+    # A newer release can carry newer m-stdlib and v-stdlib than a VistA
+    # holds, and v then refuses some commands there. So the last thing said is
+    # how each VistA of this machine stands, with the commands that bring one
+    # up to date. It changes nothing and signs nobody on. Its output goes
+    # straight to the window, as PowerShell 5.1 would garble its signs.
+    $instances = $env:M_INSTANCES_FILE
+    if (-not $instances -and $env:APPDATA) { $instances = Join-Path $env:APPDATA 'm\instances.toml' }
+    if ($instances -and (Test-Path -LiteralPath $instances -PathType Leaf)) {
+        Say ''
+        Say 'Your VistAs, checked against this release (nothing was changed):'
+        & (Join-Path $dest 'v.exe') profile check --all --timeout 30s -o text | Out-Host
+    }
 } @args

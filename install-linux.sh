@@ -278,4 +278,15 @@ if [ $on_path = 1 ]; then
 	say "Open a new terminal, or run this line in this one:"
 	say "  $path_line"
 fi
-say "Then read $bin/README.md: what you need besides the toolkit, and where to start."
+say "Then read $bin/README.md: the prerequisites, and where to start."
+
+# A newer release can carry newer m-stdlib and v-stdlib than a VistA holds,
+# and v then refuses some commands there. So the last thing said is how each
+# VistA of this machine stands, with the commands that bring one up to date.
+# It changes nothing and signs nobody on, and a VistA it cannot reach leaves
+# the install standing.
+if [ -f "${M_INSTANCES_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/m/instances.toml}" ]; then
+	say ""
+	say "Your VistAs, checked against this release (nothing was changed):"
+	"$bin/v" profile check --all --timeout 30s -o text </dev/null || true
+fi

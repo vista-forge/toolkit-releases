@@ -38,7 +38,10 @@
 #
 # Every step looks first for what it would make and leaves it alone if it
 # is already there, so after a failure, running the line again carries on
-# from where it stopped.
+# from where it stopped. Two things are brought up to date when it is run
+# again with a newer toolkit release: vehu-dev:ready is made again with that
+# release's MSL and VSL, and the copy's profile gains what it lacks. The
+# copy itself is never touched.
 #
 # WHY IT IS BUILT THIS WAY
 #
@@ -60,35 +63,6 @@
 #     whole script from the pipe before any of it runs, so a dropped
 #     download can never run half a script, and nothing the script starts
 #     can swallow the rest of it from the pipe.
-#
-# HOW IT WAS TESTED (2026-12-10, toolkit release 0.1.11)
-#
-#   - `make check` in the toolkit repository runs it as far as its help and
-#     its refusals: on a Mac, in WSL, on ARM, as root, with too little
-#     space, and bad options; and checks that a second run skips the space
-#     check and that setup_rest is the WSL script's, word for word
-#     (internal/install/linuxsetup_test.go).
-#   - End to end, in a new virtual machine (Ubuntu 24.04.5 from Ubuntu's
-#     cloud image, 4 processors, 8 GB of memory, a 48 GB disk, no Docker),
-#     piped into bash over ssh from this repository before it was
-#     published. Its user's sudo asks for no password, so sudo's own
-#     prompt was not seen. It installed Docker (docker.io 29.1.3) and the
-#     toolkit, built vehu-dev:ready and started myvista, in 336 seconds,
-#     downloading vehu as it went; the disk's use went from 1.7 GB to
-#     18 GB. In a new login, the page's first steps all worked, MSL's 36
-#     test suites passed (8227 assertions, none failed), the broker port
-#     took a connection on 127.0.0.1, and vista-fresh replaced a copy in
-#     which a global had been set by one in which it had not. A second
-#     run first refused for lack of space (28 GB free), which is why it
-#     now skips that check once vehu is there; then it left everything as
-#     it was, in 5 seconds. After a restart of the machine myvista was
-#     running again and answered. The page's steps for taking it all away
-#     left no container or image, and the disk's use at 2.2 GB.
-#
-#   Not yet tried: a Docker that was already installed (Docker's own
-#   packages, Docker Desktop for Linux, rootless Docker), a distribution
-#   other than Ubuntu 24.04, sudo asking for a password, VS Code with the
-#   toolkit's extensions, and CPRS reaching the broker port.
 
 # main [OPTIONS]: the checks, Docker, and then setup_rest, below, for the
 # rest. Stops at the first command that fails (set -e), at an unset
@@ -208,7 +182,7 @@ EOF
 	say "This installs, on this machine:"
 	[ $docker_ok = yes ] || say "  - Docker, from your distribution's own packages (docker.io), if it is not there"
 	say "  - the vista-forge toolkit, in ~/vista-toolkit"
-	say "  - in VS Code, if its code is on your PATH, the toolkit's extensions M Language Tools and VistA Compass"
+	say "  - in VS Code, if its code is on your PATH, the toolkit's extensions M Language Tools, VistA Compass and VistA Atlas"
 	say "  - the public image worldvista/vehu (its build of 2026-11-18), about 9 GB once unpacked"
 	say "  - the image $READY: vehu with MSL, its native helpers and VSL"
 	say "  - your VistA copy, the container and instance $name, its RPC Broker on 127.0.0.1:$port"
@@ -311,8 +285,21 @@ setup_rest() {
 	#   - `v pkg verify` checks every routine and record the build installed.
 	#   - `m engine down` stops the database cleanly, so the saved image
 	#     starts without recovery.
+	# The image carries the toolkit release it was made with, in the label
+	# vista-forge.toolkit. One made with another release, or before images
+	# had the label, holds that release's MSL and VSL, so it is made again:
+	# vista-fresh would otherwise take a copy backwards. The name moves to
+	# the new image only at the end, so a failure leaves the old one in use.
+	# The old one is kept without a name, since copies may be running on it.
 	# A build container left behind by a failed run is removed first.
-	if ! docker image inspect "$ready" >/dev/null 2>&1; then
+	local release made_with outdated=no
+	release=$(basename "$(cd "$tk" && pwd -P)")
+	made_with=$(docker image inspect -f '{{index .Config.Labels "vista-forge.toolkit"}}' "$ready" 2>/dev/null) || made_with=''
+	if [ "$made_with" != "$release" ]; then
+		if docker image inspect "$ready" >/dev/null 2>&1; then
+			outdated=yes
+			say "$ready was made with another toolkit release: making it again with $release."
+		fi
 		local b=vista-forge-build
 		docker rm -f "$b" >/dev/null 2>&1 || true
 		m instance remove "$b" >/dev/null 2>&1 || true
@@ -329,10 +316,20 @@ setup_rest() {
 			v pkg verify v-stdlib --instance "$b"
 		)
 		m engine down --instance "$b"
-		docker commit "$b" "$ready" >/dev/null
+		# Docker failed here once with "invalid tar header", then saved the
+		# same container every time it was asked again (Docker 29.1.3).
+		docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$ready" >/dev/null || {
+			say "Docker did not save it. Trying once more."
+			docker commit --change "LABEL vista-forge.toolkit=$release" "$b" "$ready" >/dev/null
+		}
 		docker rm "$b" >/dev/null
 		m instance remove "$b"
 		say "Saved $ready."
+		if [ $outdated = yes ]; then
+			say "The image it replaces was kept without a name. Once no copy runs on it, this frees its space:"
+			say "    docker image prune"
+			say ""
+		fi
 	fi
 
 	# Step 7, vista-fresh, in ~/.bashrc, once (the marker comment says it is
@@ -365,19 +362,37 @@ EOF
 	# offers only the instances a profile names. It needs no sign-on. The
 	# profile names the Broker address published above and one person,
 	# `ten`, by the names of two variables the person sets in their own
-	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. With
+	# shell, VISTA_TEN_ACCESS and VISTA_TEN_VERIFY; it holds no code. A
+	# profile already there gains what it lacks, as one made by a release
+	# before 0.1.13 lacks both, and nothing it holds is changed. With
 	# no default instance saved, the copy becomes it: `m` and M Language
 	# Tools use it when nothing names an instance, so the first run needs no
 	# choosing. A default already saved is the developer's and is left alone.
 	if docker container inspect "$name" >/dev/null 2>&1; then
 		say "The container $name is already there and was left as it is."
+		if [ $outdated = yes ]; then
+			say "It keeps the MSL and VSL it had. This says how to bring them up to date:"
+			say "    v profile check --all"
+			say ""
+		fi
 	else
 		docker run -d --name "$name" --restart unless-stopped -p "127.0.0.1:$port:9430" "$ready" >/dev/null
 	fi
 	m instance inspect "$name" >/dev/null 2>&1 ||
 		m instance create "$name" --engine ydb --container "$name" --start
-	v profile inspect "$name" >/dev/null 2>&1 ||
+	if v profile inspect "$name" >/dev/null 2>&1; then
+		local profile broker
+		profile=$(v profile inspect "$name" -o json)
+		if [[ $profile != *'"broker":'* ]]; then
+			broker=$(docker port "$name" 9430/tcp 2>/dev/null | head -n 1) || broker=''
+			[ -z "$broker" ] || v profile update "$name" --broker "$broker"
+		fi
+		if [[ $profile != *'"accessEnv":'* ]]; then
+			v profile update "$name" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+		fi
+	else
 		v profile create "$name" --broker "127.0.0.1:$port" --identity ten=VISTA_TEN_ACCESS,VISTA_TEN_VERIFY
+	fi
 	m instance list -o json | grep '"default": true' >/dev/null ||
 		m instance use "$name"
 	wait_for "$name"
