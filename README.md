@@ -155,8 +155,8 @@ m --version
 Installing a newer release the same way puts it beside this one and
 first on your `PATH`. The programs keep their instances and logins in
 `%AppData%\m\`. They are not signed. Release 0.1.26's were run on
-Windows 11 before release, in Windows PowerShell 5.1, but not against a
-VistA.
+Windows 11, in Windows PowerShell 5.1, and against an IRIS VistA at its
+web address.
 
 #### The first hour on Windows
 
