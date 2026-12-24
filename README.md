@@ -39,6 +39,7 @@ VistA, you need neither Docker nor WSL, and little disk space.
 
 - Apple Silicon, M1 or later. Intel Macs are not supported.
 - 8 GB of memory and 40 GB of free disk.
+- [iTerm](https://iterm2.com), where you type every command on these pages.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/),
   installed and running.
 - Optional: [VS Code](https://code.visualstudio.com) 1.125 or later.
@@ -51,14 +52,29 @@ VistA, you need neither Docker nor WSL, and little disk space.
 - Windows 11 on a 64-bit Intel or AMD processor, with virtualization turned
   on.
 - 16 GB of memory and 30 GB of free disk on drive C.
-- WSL with Ubuntu 24.04. In PowerShell, run as administrator:
+- Terminal, which comes with Windows 11 and opens in PowerShell. Every command
+  on these pages starts from it.
+- WSL with Ubuntu 24.04. Right-click **Start**, choose **Terminal (Admin)**,
+  and install it:
 
   ```powershell
   wsl --install -d Ubuntu-24.04
   ```
 
+  Restart Windows if it asks you to. Then open Terminal and go into Ubuntu:
+
+  ```powershell
+  wsl -d Ubuntu-24.04 --cd '~'
+  ```
+
+  The first time Ubuntu opens, it asks you to choose a user name and password
+  for it. To go back to PowerShell, type `exit`.
 - Optional: [VS Code](https://code.visualstudio.com) 1.125 or later on
-  Windows, with its WSL extension.
+  Windows. Add its WSL extension from PowerShell:
+
+  ```powershell
+  code --install-extension ms-vscode-remote.remote-wsl
+  ```
 
 You do not install Docker yourself: the local VistA's setup script puts it in
 Ubuntu.
@@ -70,6 +86,7 @@ Ubuntu.
 
 - A 64-bit Intel or AMD processor. ARM is not supported.
 - 8 GB of memory and 30 GB of free disk.
+- Terminal, where you type every command on these pages.
 - Ubuntu or Debian, where the local VistA's setup script installs Docker with
   `sudo`; or another distribution with Docker installed and running.
 - Optional: [VS Code](https://code.visualstudio.com) 1.125 or later.
@@ -84,14 +101,15 @@ with anything you saved in its folder: keep your own work somewhere else.
 <details>
 <summary><b>Mac</b></summary>
 
-In Terminal:
+Open iTerm and run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
-adds the extensions to VS Code if you have it. Check it in a new terminal:
+adds the extensions to VS Code if you have it. Open a new iTerm window and
+check it:
 
 ```sh
 m --version
@@ -152,28 +170,40 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 Install it where you will work: in Ubuntu for a local VistA, in PowerShell
 for a remote one, or in both.
 
-**In Ubuntu:**
+**In Ubuntu:** open Terminal, which starts in PowerShell, and go into Ubuntu:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then install the toolkit there:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
 ```
 
-It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. Check
-it in a new Ubuntu window:
+It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
+check it, open a new Terminal window and go into Ubuntu again:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then:
 
 ```sh
 m --version
 ```
 
-**In PowerShell:**
+**In PowerShell:** open Terminal and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1 | iex
 ```
 
 It installs into `%LOCALAPPDATA%\vista-toolkit`, puts the toolkit on your
-`Path`, and adds the extensions to VS Code if you have it. Check it in a new
-PowerShell window:
+`Path`, and adds the extensions to VS Code if you have it. Open a new Terminal
+window and check it:
 
 ```powershell
 m --version
@@ -232,14 +262,15 @@ They go after the script block:
 <details>
 <summary><b>Linux</b></summary>
 
-In a terminal:
+Open Terminal and run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
-adds the extensions to VS Code if you have it. Check it in a new terminal:
+adds the extensions to VS Code if you have it. Open a new Terminal window and
+check it:
 
 ```sh
 m --version
@@ -297,13 +328,13 @@ out.
 <details>
 <summary><b>Mac</b></summary>
 
-With Docker Desktop running, in Terminal:
+With Docker Desktop running, open iTerm and run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
 ```
 
-Open a new Terminal window. Then check that `myvista` is ready:
+Open a new iTerm window. Then check that `myvista` is ready:
 
 ```sh
 v profile check --all
@@ -317,13 +348,25 @@ Options, updating and uninstall:
 <details>
 <summary><b>Windows</b></summary>
 
-In Ubuntu:
+Open Terminal, which starts in PowerShell, and go into Ubuntu:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then run the setup script there:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
 ```
 
-Open a new Ubuntu window. Then check that `myvista` is ready:
+When it finishes, open a new Terminal window and go into Ubuntu again:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then check that `myvista` is ready:
 
 ```sh
 v profile check --all
@@ -337,14 +380,14 @@ Options, updating and uninstall:
 <details>
 <summary><b>Linux</b></summary>
 
-In a terminal:
+Open Terminal and run:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
 ```
 
-Open a new terminal. If the script installed Docker, log out and in again
-first. Then check that `myvista` is ready:
+If the script installed Docker, log out and in again. Open a new Terminal
+window. Then check that `myvista` is ready:
 
 ```sh
 v profile check --all
@@ -373,7 +416,7 @@ Ask whoever manages it for:
 <details>
 <summary><b>Mac</b></summary>
 
-Name the VistA:
+Open iTerm and name the VistA:
 
 ```sh
 m instance create <name> --engine iris \
@@ -416,7 +459,7 @@ v pkg install m-stdlib --instance <name> --commit
 <details>
 <summary><b>Windows</b></summary>
 
-In PowerShell, name the VistA:
+Open Terminal, which starts in PowerShell, and name the VistA:
 
 ```powershell
 m instance create <name> --engine iris `
@@ -459,7 +502,7 @@ v pkg install m-stdlib --instance <name> --commit
 <details>
 <summary><b>Linux</b></summary>
 
-Name the VistA:
+Open Terminal and name the VistA:
 
 ```sh
 m instance create <name> --engine iris \
@@ -501,7 +544,7 @@ v pkg install m-stdlib --instance <name> --commit
 
 ## Set up VS Code (optional)
 
-Everything the toolkit does works from a terminal. In VS Code, its three
+Everything the toolkit does works from the command line. In VS Code, its three
 extensions add:
 
 - **M Language Tools**: lint findings as you type, and your tests run from
@@ -532,8 +575,14 @@ remote one, run **M: Choose Instance** and pick it, once in each folder.
 <details>
 <summary><b>Windows</b></summary>
 
-**For a local VistA,** the extensions go into Ubuntu, where your code is. In
-Ubuntu, add them, and again after each toolkit update:
+**For a local VistA,** the extensions go into Ubuntu, where your code is.
+Open Terminal and go into Ubuntu:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Add the extensions, and again after each toolkit update:
 
 ```sh
 cd ~/vista-toolkit/current/vscode
@@ -542,7 +591,7 @@ code --install-extension m-language-tools.vsix \
     --install-extension vista-atlas.vsix
 ```
 
-Then open VS Code from Ubuntu, in the folder you work in:
+Then go to the folder you work in, still in Ubuntu, and open VS Code there:
 
 ```sh
 code .
@@ -550,7 +599,8 @@ code .
 
 **For a remote VistA,** installing the toolkit in PowerShell added the
 extensions. If you installed VS Code later, run
-[the install script](#install-the-toolkit) again. Open VS Code from Windows.
+[the install script](#install-the-toolkit) again. Open VS Code from the Start
+menu.
 
 In either window:
 
@@ -597,10 +647,11 @@ example application's tests, ship it as a KIDS build and back it out, then
 write a module of your own, test-first.
 
 The page works on `myvista`, with the same commands on every system; on
-Windows, type them in Ubuntu. On a remote VistA, type its `<name>` in place of
-`myvista`.
+Windows, type them in Ubuntu, which you open from Terminal. On a remote VistA,
+type its `<name>` in place of `myvista`.
 
-In PowerShell, end a line that continues with a backtick, where the page has
+On Windows, a remote VistA is worked on from PowerShell: open Terminal and stay
+out of Ubuntu. End a line that continues with a backtick, where the page has
 `\`. Copy the example with these lines:
 
 ```powershell

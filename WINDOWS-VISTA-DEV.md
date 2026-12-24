@@ -19,33 +19,63 @@ Other systems: [Mac](MAC-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
 ## Prerequisites
 
-### 1. WSL with Ubuntu (required)
+### 1. Terminal
+
+Terminal comes with Windows 11 and opens in PowerShell. Every command on this
+page starts from it.
+
+### 2. WSL with Ubuntu (required)
 
 WSL runs Linux inside Windows, with no separate virtual machine to
-manage. In PowerShell, opened with **Run as administrator**:
+manage. Right-click **Start**, choose **Terminal (Admin)**, and install it:
 
 ```powershell
 wsl --install -d Ubuntu-24.04
 ```
 
-Restart Windows if it asks you to. Ubuntu then opens and asks you to
-choose a Linux user name and password; `sudo` asks for that password
-later. To open Ubuntu again at any time, choose **Ubuntu 24.04** in the
-Start menu, or type this in PowerShell:
+Restart Windows if it asks you to. The first time Ubuntu opens, it asks you
+to choose a user name and password for it; `sudo` asks for that password
+later.
+
+### 3. From PowerShell to Ubuntu, and back
+
+To go into Ubuntu, open Terminal and type:
 
 ```powershell
-wsl -d Ubuntu-24.04
+wsl -d Ubuntu-24.04 --cd '~'
 ```
 
-### 2. VS Code (optional)
+The prompt changes from `PS C:\Users\<you>>` to `<you>@<computer>:~$`, and
+what you type now runs in Ubuntu, in your home folder there. To go back to
+PowerShell:
 
-Install [VS Code](https://code.visualstudio.com) on Windows, then its
-**WSL** extension from the Extensions view. After the script,
-[set up VS Code](README.md#set-up-vs-code-optional), extensions included.
+```bash
+exit
+```
+
+Commands on this page are for Ubuntu unless they say PowerShell.
+
+### 4. VS Code (optional)
+
+Install [VS Code](https://code.visualstudio.com) on Windows. Then open a new
+Terminal window and add its **WSL** extension, in PowerShell:
+
+```powershell
+code --install-extension ms-vscode-remote.remote-wsl
+```
+
+After the script, [set up VS Code](README.md#set-up-vs-code-optional),
+extensions included.
 
 ## Run the setup script
 
-In Ubuntu, as your own user:
+Open Terminal and go into Ubuntu:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then run the script there, as your own user:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
@@ -74,9 +104,10 @@ from there.
 
 ### Updating
 
-To update, run the script again. A run with a newer release updates the
-toolkit, and `vehu-dev:ready` is made again with its MSL and VSL. Your
-copies are left alone, with your work and the earlier release's MSL and VSL.
+To update, run the script again, in Ubuntu. A run with a newer release
+updates the toolkit, and `vehu-dev:ready` is made again with its MSL and VSL.
+Your copies are left alone, with your work and the earlier release's MSL and
+VSL.
 See where each stands:
 
 ```bash
@@ -105,8 +136,14 @@ docker image prune
 
 ## First steps
 
-Open a new Ubuntu window, so that the toolkit is on your `PATH` and you are
-in the `docker` group. Then check your VistA:
+Open a new Terminal window and go into Ubuntu again, so that the toolkit is on
+your `PATH` and you are in the `docker` group:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+Then check your VistA:
 
 ```bash
 v profile check --all
@@ -162,8 +199,8 @@ the Extensions view lists the two apart.
 
 If M Language Tools or Compass says `m` is not on the path, or a run
 says permission was denied on Docker, the WSL window started before the
-setup script finished. Close every VS Code window, then run this in
-PowerShell:
+setup script finished. Close every VS Code window, then open Terminal
+and run this in PowerShell:
 
 ```powershell
 wsl --shutdown
@@ -227,8 +264,8 @@ v db get 8989.3 1 --fields 240 --instance myvista
 ## Disk space and memory
 
 WSL keeps Ubuntu in one disk file, which grows as you work and does not
-shrink by itself when you throw copies away. To let it shrink, run this
-once in PowerShell:
+shrink by itself when you throw copies away. To let it shrink, open
+Terminal and run this once in PowerShell:
 
 ```powershell
 wsl --manage Ubuntu-24.04 --set-sparse true
@@ -249,7 +286,7 @@ wsl --shutdown
 
 ## Uninstall
 
-In PowerShell:
+Open Terminal and run this in PowerShell:
 
 ```powershell
 wsl --unregister Ubuntu-24.04

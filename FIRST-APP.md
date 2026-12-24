@@ -10,8 +10,18 @@ for PowerShell, see [what differs](README.md#your-first-app).
 
 ## Check your VistA
 
-Open a new terminal. See every VistA this machine knows, and whether it is
-ready:
+Open a new window of the application you type commands in:
+
+- on a Mac, iTerm;
+- on Linux, Terminal;
+- on Windows, Terminal, which starts in PowerShell. Then go into Ubuntu, where
+  you type every command on this page:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd '~'
+```
+
+See every VistA this machine knows, and whether it is ready:
 
 ```sh
 v profile check --all
@@ -131,7 +141,8 @@ module again.
 ## The same in VS Code
 
 With [VS Code set up](README.md#set-up-vs-code-optional), open the
-`user-card` folder in it.
+`user-card` folder in it. On Windows, open it from Ubuntu, with `code .` in that
+folder.
 
 - **Run the tests:** open the Testing view, the flask in the left bar, and
   choose **Run Tests**. The results show beside each test.

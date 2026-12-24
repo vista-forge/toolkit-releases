@@ -10,7 +10,7 @@
 # Windows (WSL) and the Mac have scripts of their own,
 # setup-wsl-vista-dev.sh and setup-mac-vista-dev.sh.
 #
-# It runs as the developer's own user, typed in a terminal:
+# It runs as the developer's own user, typed in Terminal:
 #
 #   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
 #
@@ -232,7 +232,7 @@ EOF
 	# and, if this script added it, the docker group; this one has neither.
 	say ""
 	say "Done. Your VistA development machine is ready."
-	say "Open a new terminal first (log out and in again if this script added you to the docker group)."
+	say "Open a new Terminal window first (log out and in again if this script added you to the docker group)."
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-toolkit/current, and its README.md"

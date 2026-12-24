@@ -16,7 +16,7 @@
 #      finishes setting itself up.
 #   2. Optionally, VS Code.
 #
-# It runs as the developer's own user, typed in Terminal:
+# It runs as the developer's own user, typed in iTerm:
 #
 #   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
 #
@@ -170,8 +170,8 @@ EOF
 
 	# ---- Checks, before anything changes -----------------------------------
 	[ "$(uname -s)" = Darwin ] || die "this runs on a Mac with Apple Silicon; this is $(uname -s). On Windows, follow WINDOWS-VISTA-DEV.md; on Linux, LINUX-VISTA-DEV.md"
-	# A Terminal set to open under Rosetta reports x86_64 on Apple Silicon.
-	[ "$(uname -m)" = arm64 ] || die "this needs a Mac with Apple Silicon (M1 or later); this one reports $(uname -m). On an Apple Silicon Mac, turn off Open using Rosetta in Terminal's Get Info"
+	# A terminal set to open under Rosetta reports x86_64 on Apple Silicon.
+	[ "$(uname -m)" = arm64 ] || die "this needs a Mac with Apple Silicon (M1 or later); this one reports $(uname -m). On an Apple Silicon Mac, turn off Open using Rosetta in your terminal application's Get Info"
 	# Everything belongs to the developer's own user, who uses it daily.
 	[ "$(id -u)" != 0 ] || die "run this as your own Mac user, not as root"
 	command -v docker >/dev/null 2>&1 || die "Docker is not installed: install Docker Desktop for Mac (Apple Silicon), start it once, and run this again"
@@ -427,11 +427,11 @@ EOF
 	m engine exec --instance "$name" 'write "hello from VistA",!'
 	m engine health --instance "$name"
 
-	# What to do next. A new Terminal window reads the start-up file, with
+	# What to do next. A new iTerm window reads the start-up file, with
 	# the toolkit's PATH line and vista-fresh; this one has neither.
 	say ""
 	say "Done. Your VistA development machine is ready."
-	say "Open a new Terminal window first: it has the toolkit on its PATH."
+	say "Open a new iTerm window first: it has the toolkit on its PATH."
 	say "  Your VistA:  m engine status --instance $name"
 	[ -z "$rc" ] || say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-toolkit/current, and its README.md"

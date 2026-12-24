@@ -19,7 +19,12 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
 ## Prerequisites
 
-### 1. Docker Desktop (required)
+### 1. iTerm
+
+Install [iTerm](https://iterm2.com). You type every command on this page in
+it.
+
+### 2. Docker Desktop (required)
 
 Download **Docker Desktop for Mac with Apple Silicon** from
 <https://www.docker.com/products/docker-desktop/>, install it, and start
@@ -35,7 +40,7 @@ To have your VistA copies start whenever you sign in to the Mac, turn on
 **Start Docker Desktop when you sign in to your computer** in Docker
 Desktop's **Settings → General**.
 
-### 2. VS Code (optional)
+### 3. VS Code (optional)
 
 Install [VS Code](https://code.visualstudio.com) and start it once before
 you run the script, which adds the toolkit's extensions to it. Afterwards,
@@ -43,7 +48,7 @@ you run the script, which adds the toolkit's extensions to it. Afterwards,
 
 ## Run the setup script
 
-In Terminal, as your own user:
+Open iTerm and run this, as your own user:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
@@ -104,7 +109,7 @@ docker image prune
 
 ## First steps
 
-Open a new Terminal window, so that the toolkit is on your `PATH`.
+Open a new iTerm window, so that the toolkit is on your `PATH`.
 
 Then check your VistA:
 
@@ -127,7 +132,7 @@ Now write [your first app](FIRST-APP.md).
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
 
-| To | Type in Terminal |
+| To | Type in iTerm |
 |---|---|
 | Throw `myvista` away and start a clean copy | `vista-fresh` |
 | Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
@@ -166,7 +171,7 @@ docker builder prune -a
 
 ## Uninstall
 
-In Terminal:
+Open iTerm and run:
 
 ```bash
 docker rm -f myvista && v profile remove myvista

@@ -18,9 +18,22 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Mac](MAC-VISTA-DEV.md).
 - **`sudo`,** if the script is to install Docker.
 - **An internet connection.** Most of the time goes to the download.
 
+## Prerequisites
+
+### 1. Terminal
+
+You type every command on this page in Terminal, which comes with your
+system.
+
+### 2. VS Code (optional)
+
+Install [VS Code](https://code.visualstudio.com) before you run the script,
+which adds the toolkit's extensions to it. Afterwards,
+[set up VS Code](README.md#set-up-vs-code-optional).
+
 ## Run the setup script
 
-In a terminal, as your own user:
+Open Terminal and run this, as your own user:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
@@ -79,11 +92,11 @@ docker image prune
 
 ## First steps
 
-Open a new terminal, so that the toolkit is on your `PATH`. If the
-script added you to the `docker` group, log out and in again first: only
-a new login is in the group.
+If the script added you to the `docker` group, log out and in again: only a
+new login is in the group. Then open a new Terminal window, so that the
+toolkit is on your `PATH`.
 
-Then check your VistA:
+Check your VistA:
 
 ```bash
 v profile check --all
@@ -97,15 +110,14 @@ m engine exec --instance myvista 'write "hello",!'
 v db rows 19 --max 3 --instance myvista
 ```
 
-Now write [your first app](FIRST-APP.md). To work in VS Code,
-[set it up](README.md#set-up-vs-code-optional) first.
+Now write [your first app](FIRST-APP.md).
 
 ## A disposable VistA
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
 
-| To | Type in a terminal |
+| To | Type in Terminal |
 |---|---|
 | Throw `myvista` away and start a clean copy | `vista-fresh` |
 | Start a second copy, `scratch`, beside it | `vista-fresh scratch` |
@@ -134,7 +146,7 @@ v db get 8989.3 1 --fields 240 --instance myvista
 
 ## Uninstall
 
-In a terminal:
+Open Terminal and run:
 
 ```bash
 docker rm -f myvista && v profile remove myvista

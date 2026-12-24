@@ -228,11 +228,14 @@ EOF
 	fi
 	rm -f "$rest"
 
-	# What to do next. A new Ubuntu window picks up the PATH line in
+	# What to do next. A new Ubuntu session picks up the PATH line in
 	# ~/.bashrc and the docker group; this one has neither.
 	say ""
 	say "Done. Your VistA development machine is ready."
-	say "Open a new Ubuntu window first: it has the toolkit on its PATH and is in the docker group."
+	say "Open a new Terminal window and go into Ubuntu, to have the toolkit on your PATH and be in the docker group:"
+	say "    wsl -d Ubuntu-24.04 --cd '~'"
+	say ""
+	say "Then, in Ubuntu:"
 	say "  Your VistA:  m engine status --instance $name"
 	say "  Start over:  vista-fresh   (throws $name away and starts a clean copy)"
 	say "  The toolkit: ~/vista-toolkit/current, and its README.md"
