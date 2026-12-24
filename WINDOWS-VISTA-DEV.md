@@ -1,28 +1,29 @@
 # The vista-forge toolkit on Windows
 
-Everything for Windows 11, in the order you do it: the toolkit, a VistA of your
-own in Docker, and VS Code. Terminal opens in PowerShell, on the Windows host;
-with VistA, nearly all your work is in the Ubuntu guest, inside
-Windows. See
-[Shell environments](#shell-environments-windows-host-powershell-and-wsl-guest-bash).
+Windows 11, a VistA of your own in Docker, the toolkit and VS Code. The page has
+three parts: [Installation](#installation), done once and in order;
+[Manage VistA instances](#manage-vista-instances), for every day after; and
+[Remote VistA on IRIS](#remote-vista-on-iris-optional), the special case.
+Select a step to open it.
 
 Other systems: [Mac](MAC-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
 ## Contents
 
-- [Shell environments: Windows host (PowerShell) and WSL guest (bash)](#shell-environments-windows-host-powershell-and-wsl-guest-bash)
-- [Prerequisites](#prerequisites)
-- [Install the toolkit](#install-the-toolkit)
-- [Install VistA](#install-vista)
-- [Set up VS Code](#set-up-vs-code)
-- [First application tutorial](#first-application-tutorial)
-- [Manage VistA instances](#manage-vista-instances)
-- [Update](#update)
-- [Troubleshooting](#troubleshooting)
-- [Uninstall](#uninstall)
+- [Installation](#installation): 1. Shell environments · 2. Prerequisites ·
+  3. Install VistA · 4. Set up VS Code · 5. First application tutorial ·
+  Install the toolkit only
+- [Manage VistA instances](#manage-vista-instances): Reset, add and remove
+  instances · Terminal file manager and editor · The RPC Broker · WSL disk and
+  memory limits · Update · Troubleshooting · Uninstall
 - [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
 
-## Shell environments: Windows host (PowerShell) and WSL guest (bash)
+## Installation
+
+Do these once, in order.
+
+<details>
+<summary><b>1. Shell environments: Windows host (PowerShell) and WSL guest (bash)</b></summary>
 
 Terminal can be in one of two places. The **Windows host** runs PowerShell.
 The **Ubuntu guest** runs inside Windows, under WSL, and its shell is bash.
@@ -57,7 +58,10 @@ PowerShell.
 | Windows host (PowerShell) | `PS C:\Users\<you>>` | Managing WSL; a remote VistA without WSL |
 | Ubuntu guest (bash) | `<you>@ubuntu:~$` | Everything else: `m`, `v`, Docker, `code .` |
 
-## Prerequisites
+</details>
+
+<details>
+<summary><b>2. Prerequisites</b></summary>
 
 - **Windows 11,** kept up to date, on a 64-bit Intel or AMD processor with
   virtualization turned on. It is on for most laptops; if it is not, the WSL
@@ -74,7 +78,7 @@ You do not install Docker yourself: the VistA setup script puts it in
 Ubuntu. If you will use only a remote VistA, you need neither WSL nor much disk
 space.
 
-### Install WSL 2 and Ubuntu 24.04
+#### Install WSL 2 and Ubuntu 24.04
 
 WSL runs Linux inside Windows. Right-click **Start**, choose **Terminal
 (Admin)**, and install it:
@@ -86,7 +90,7 @@ wsl --install -d Ubuntu-24.04
 Restart Windows if it asks you to. The first time Ubuntu opens, it asks you to
 choose a user name and password for it; `sudo` asks for that password later.
 
-### Enter and exit the WSL shell
+#### Enter and exit the WSL shell
 
 To go into Ubuntu, open Terminal and type:
 
@@ -102,7 +106,7 @@ you are still in your Windows folder. Go to your home folder in Ubuntu:
 cd ~
 ```
 
-The prompt ends in `~$`. Once you have [installed VistA](#install-vista),
+The prompt ends in `~$`. Once you have installed VistA (step 3 of [Installation](#installation)),
 `wsl` opens there by itself and you can skip `cd ~`. To go back to PowerShell:
 
 ```bash
@@ -113,7 +117,7 @@ To tell which one you are in, look at the start of the prompt.
 `PS C:\Users\<you>>` is PowerShell. `<you>@<computer>:...$`, such as
 `<you>@<computer>:~$`, is Ubuntu, wherever you are in it. WSL shows your
 Windows computer's name there at first; after the
-[VistA setup](#install-vista) the prompt reads
+VistA setup (step 3) the prompt reads
 `<you>@ubuntu:~$`, and coming in from PowerShell prints:
 
 ```
@@ -134,7 +138,7 @@ files in green. That is expected: Ubuntu sees every file on the Windows drive
 as open to everyone, and colors them as a warning. After `cd ~` the colors are
 plain, and after the setup script folders show plain blue everywhere.
 
-### Install VS Code and the WSL extension
+#### Install VS Code and the WSL extension
 
 Install VS Code on Windows, not in Ubuntu. In Terminal, in PowerShell:
 
@@ -151,49 +155,10 @@ code --install-extension ms-vscode-remote.remote-wsl
 
 The VistA setup script stops, changing nothing, if VS Code is missing.
 
-## Install the toolkit
+</details>
 
-Install it in Ubuntu. For a remote VistA without WSL, install it in
-PowerShell instead: see [Remote VistA on IRIS](#remote-vista-on-iris-optional),
-at the end.
-
-The [VistA setup script](#install-vista) does this for you. To
-install the toolkit alone, follow these steps.
-
-Open Terminal, which starts in PowerShell, and go into Ubuntu:
-
-```powershell
-wsl
-```
-
-```bash
-cd ~
-```
-
-Then install the toolkit there:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
-```
-
-It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
-check it, open a new Terminal window and go into Ubuntu again:
-
-```powershell
-wsl
-```
-
-```bash
-cd ~
-```
-
-Then:
-
-```sh
-m --version
-```
-
-## Install VistA
+<details>
+<summary><b>3. Install VistA</b></summary>
 
 The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
 VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
@@ -237,7 +202,7 @@ m engine exec --instance myvista 'write "hello",!'
 v db rows 19 --max 3 --instance myvista
 ```
 
-### Setup script steps
+#### Setup script steps
 
 The script, [`setup-wsl-vista-dev.sh`](setup-wsl-vista-dev.sh), checks your
 machine first, VS Code included, and changes nothing if something is missing.
@@ -267,7 +232,10 @@ They go after `| bash -s --`:
 
 </details>
 
-## Set up VS Code
+</details>
+
+<details>
+<summary><b>4. Set up VS Code</b></summary>
 
 VS Code is where you work on your code. The toolkit's three extensions add:
 
@@ -276,9 +244,9 @@ VS Code is where you work on your code. The toolkit's three extensions add:
 - **VistA Compass**: what each routine in your VistA calls, and what calls it;
 - **VistA Atlas**: the VA's VistA manuals, to search and read.
 
-### Open a WSL folder in VS Code
+#### Open a WSL folder in VS Code
 
-The [setup script](#install-vista) added the extensions to VS Code's
+The VistA setup script (step 3) added the extensions to VS Code's
 WSL side, in Ubuntu, where your code is. Running it again after a toolkit
 update brings them up to date.
 
@@ -294,7 +262,7 @@ Then go to the folder you work in and open VS Code there:
 code .
 ```
 
-### Configure the extensions
+#### Configure the extensions
 
 1. Open the folder you work in. If VS Code says **Restricted Mode**, which
    keeps these extensions off, choose **Manage**, then **Trust**.
@@ -307,7 +275,7 @@ code .
 M Language Tools uses `myvista` unless you choose another VistA. For a
 remote one, run **M: Choose Instance** and pick it, once in each folder.
 
-### VS Code WSL remote architecture
+#### VS Code WSL remote architecture
 
 VS Code runs on Windows and works inside Ubuntu through its **WSL**
 extension. In a WSL window, the folder you open, the terminal and the
@@ -322,7 +290,7 @@ in a plain Windows one.
 An extension installed in VS Code on Windows does not run in a WSL window:
 the Extensions view lists the two apart.
 
-### Access WSL files from Windows
+#### Access WSL files from Windows
 
 Keep your work under your Ubuntu home folder, not under `/mnt/c`. Microsoft
 [recommends it](https://learn.microsoft.com/en-us/windows/wsl/filesystems):
@@ -340,7 +308,7 @@ explorer.exe .
 Use this to copy files in and out. Edit them in a WSL window, where the
 toolkit and its extensions are.
 
-### Run Windows programs from WSL (interop)
+#### Run Windows programs from WSL (interop)
 
 Ubuntu runs Windows programs by name, with `.exe` on the end:
 
@@ -352,9 +320,13 @@ Ubuntu runs Windows programs by name, with `.exe` on the end:
 | Copy what a command prints to the Windows clipboard | `m --version \| clip.exe` |
 
 `wslview` comes with the setup script. If none of these is found, see
-[`code`: command not found in WSL](#code-command-not-found-in-wsl).
+`code`: command not found in WSL, under Troubleshooting in
+[Manage VistA instances](#manage-vista-instances).
 
-## First application tutorial
+</details>
+
+<details>
+<summary><b>5. First application tutorial</b></summary>
 
 Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
 ship it as a KIDS build and back it out, then write a module of your own,
@@ -374,9 +346,59 @@ Copy-Item -Recurse "$T\toolkit\examples\user-card" $HOME
 Set-Location $HOME\user-card
 ```
 
+</details>
+
+<details>
+<summary><b>Install the toolkit only, without VistA</b></summary>
+
+Install it in Ubuntu. For a remote VistA without WSL, install it in
+PowerShell instead: see [Remote VistA on IRIS](#remote-vista-on-iris-optional),
+at the end.
+
+The VistA setup script (step 3) does this for you. To
+install the toolkit alone, follow these steps.
+
+Open Terminal, which starts in PowerShell, and go into Ubuntu:
+
+```powershell
+wsl
+```
+
+```bash
+cd ~
+```
+
+Then install the toolkit there:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
+check it, open a new Terminal window and go into Ubuntu again:
+
+```powershell
+wsl
+```
+
+```bash
+cd ~
+```
+
+Then:
+
+```sh
+m --version
+```
+
+</details>
+
 ## Manage VistA instances
 
-### Reset, add and remove instances
+Day-to-day work after installation.
+
+<details>
+<summary><b>Reset, add and remove instances</b></summary>
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
@@ -394,7 +416,10 @@ you when it does. Each copy uses a few GB of disk, and gives them back when
 it is thrown away. Copies start again by themselves with Ubuntu, unless
 you stopped them.
 
-### Terminal file manager and editor (ranger, micro)
+</details>
+
+<details>
+<summary><b>Terminal file manager and editor (ranger, micro)</b></summary>
 
 The setup script installs these for getting around in Ubuntu's terminal:
 
@@ -414,7 +439,10 @@ htop
 
 For real work on your code, `code .` opens VS Code, with lint and tests.
 
-### The RPC Broker
+</details>
+
+<details>
+<summary><b>The RPC Broker</b></summary>
 
 `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, from
 Windows as well as Ubuntu, on this machine alone. CPRS is not part of this
@@ -429,7 +457,10 @@ and verify codes. The sign-on greeting lists them:
 v db get 8989.3 1 --fields 240 --instance myvista
 ```
 
-### WSL disk and memory limits
+</details>
+
+<details>
+<summary><b>WSL disk and memory limits</b></summary>
 
 WSL keeps Ubuntu in one disk file, which grows as you work and does not
 shrink by itself when you throw copies away. To let it shrink, open
@@ -452,7 +483,10 @@ Then run this in PowerShell, so that WSL starts again with it:
 wsl --shutdown
 ```
 
-## Update
+</details>
+
+<details>
+<summary><b>Update</b></summary>
 
 Open Terminal and go into Ubuntu:
 
@@ -473,9 +507,9 @@ saved in its folder: keep your own work somewhere else.
 It also brings VS Code's extensions up to date.
 
 If you installed the toolkit in PowerShell, run
-[its install script](#install-the-toolkit-in-powershell) there again.
+[its install script](#remote-vista-on-iris-optional) there again.
 
-### Update VistA instances
+#### Update VistA instances
 
 Your copies are left alone, with your work and the earlier release's MSL and
 VSL. See where each stands:
@@ -504,7 +538,10 @@ that has no name, and asks first:
 docker image prune
 ```
 
-## Troubleshooting
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 **The setup script stopped.** It says why. Put that right, then run it again: it
 carries on from there.
@@ -516,7 +553,7 @@ is up:
 m instance check myvista
 ```
 
-### `code`: command not found in WSL
+#### `code`: command not found in WSL
 
 Ubuntu finds `code` through your Windows `Path`. Do not run the
 `sudo snap install code` it suggests: that installs a second VS Code inside
@@ -543,7 +580,7 @@ If VS Code was installed for all users, the path starts
 `/mnt/c/Program Files/Microsoft VS Code` instead. Open a new Terminal window
 and go into Ubuntu again; `code --version` now answers.
 
-### VS Code cannot find `m`, or cannot reach Docker
+#### VS Code cannot find `m`, or cannot reach Docker
 
 If M Language Tools or Compass says `m` is not on the path, or a run
 says permission was denied on Docker, the WSL window started before the
@@ -571,7 +608,10 @@ folder in place of `/home/<you>`; `echo $HOME` prints it:
 }
 ```
 
-## Uninstall
+</details>
+
+<details>
+<summary><b>Uninstall</b></summary>
 
 Open Terminal and run this in PowerShell:
 
@@ -588,12 +628,14 @@ If you installed the toolkit in PowerShell too, delete the folder
 `%LOCALAPPDATA%\vista-toolkit` and take its entry off your `Path`. The VS Code
 extensions are uninstalled in VS Code's Extensions view.
 
+</details>
+
 ## Remote VistA on IRIS (optional)
 
 If your organization provides an IRIS VistA you may develop on, the same
 commands reach it through the IRIS web interface. Use a VistA you may change,
 never production. The commands here are for PowerShell; without WSL, first
-[install the toolkit there](#install-the-toolkit-in-powershell), below.
+[install the toolkit there](#remote-vista-on-iris-optional), below.
 
 Ask whoever manages it for:
 
@@ -642,7 +684,8 @@ Then install it. This changes the VistA:
 v pkg install m-stdlib --instance <name> --commit
 ```
 
-### Install the toolkit in PowerShell
+<details>
+<summary><b>Install the toolkit in PowerShell</b></summary>
 
 Open Terminal and run:
 
@@ -706,8 +749,13 @@ They go after the script block:
 
 </details>
 
-### VS Code extensions for a remote VistA
+</details>
+
+<details>
+<summary><b>VS Code extensions for a remote VistA</b></summary>
 
 Installing the toolkit in PowerShell added the extensions. If you installed VS
-Code later, run [the install script](#install-the-toolkit-in-powershell) again.
+Code later, run [the install script](#remote-vista-on-iris-optional) again.
 Open VS Code from the Start menu.
+
+</details>

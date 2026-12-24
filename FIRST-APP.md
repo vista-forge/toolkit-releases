@@ -8,7 +8,7 @@ You need the toolkit and VistA, `myvista`: set them up on
 [Linux](LINUX-VISTA-DEV.md). The commands are the same on a Mac, on Linux, and
 in Ubuntu on Windows. On a remote VistA, type its name in place of `myvista`;
 on Windows, see also
-[what differs in PowerShell](WINDOWS-VISTA-DEV.md#first-application-tutorial).
+[what differs in PowerShell](WINDOWS-VISTA-DEV.md#installation).
 
 ## Check the VistA instance
 
@@ -142,9 +142,9 @@ module again.
 
 ## Run the tutorial in VS Code
 
-With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#set-up-vs-code),
-[Windows](WINDOWS-VISTA-DEV.md#set-up-vs-code) or
-[Linux](LINUX-VISTA-DEV.md#set-up-vs-code), open the `user-card`
+With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#installation),
+[Windows](WINDOWS-VISTA-DEV.md#installation) or
+[Linux](LINUX-VISTA-DEV.md#installation), open the `user-card`
 folder in it. On Windows, open it from Ubuntu, with `code .` in that
 folder.
 

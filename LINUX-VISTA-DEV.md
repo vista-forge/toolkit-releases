@@ -1,24 +1,24 @@
 # The vista-forge toolkit on Linux
 
-Everything for a Linux machine, in the order you do it: the toolkit, a VistA of
-your own in Docker, and VS Code.
+A Linux machine, a VistA of your own in Docker, the toolkit and VS Code. The page has three parts: [Installation](#installation), done
+once and in order; [Manage VistA instances](#manage-vista-instances), for every
+day after; and [Remote VistA on IRIS](#remote-vista-on-iris-optional), the
+special case. Select a step to open it.
 
 Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Mac](MAC-VISTA-DEV.md).
 
 ## Contents
 
-- [Prerequisites](#prerequisites)
-- [Install the toolkit](#install-the-toolkit)
-- [Install VistA](#install-vista)
-- [Set up VS Code](#set-up-vs-code)
-- [First application tutorial](#first-application-tutorial)
-- [Manage VistA instances](#manage-vista-instances)
-- [Update](#update)
-- [Troubleshooting](#troubleshooting)
-- [Uninstall](#uninstall)
+- [Installation](#installation): 1. Prerequisites · 2. Install VistA · 3. Set up VS Code · 4. First application tutorial · Install the toolkit only
+- [Manage VistA instances](#manage-vista-instances): Reset, add and remove instances · The RPC Broker · Update · Troubleshooting · Uninstall
 - [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
 
-## Prerequisites
+## Installation
+
+Do these once, in order.
+
+<details>
+<summary><b>1. Prerequisites</b></summary>
 
 - **A 64-bit Intel or AMD processor.** ARM is not supported.
 - **8 GB of memory, and 30 GB free** where Docker keeps its images, normally
@@ -35,10 +35,110 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Mac](MAC-VISTA-DEV.md).
 If you will use only a remote VistA, you need neither Docker nor much disk
 space.
 
-## Install the toolkit
+</details>
+
+<details>
+<summary><b>2. Install VistA</b></summary>
+
+The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
+VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
+if it is not there, and updates it if a newer release is out.
+
+Open Terminal and run this, as your own user:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
+```
+
+If the script installed Docker or added you to the `docker` group, log out and
+in again: only a new login is in the group. Then open a new Terminal window, so
+that the toolkit is on your `PATH`, and check your VistA:
+
+```bash
+v profile check --all
+```
+
+`myvista` should be ready. Run a line of M on it, and read three entries of
+its OPTION file:
+
+```bash
+m engine exec --instance myvista 'write "hello",!'
+v db rows 19 --max 3 --instance myvista
+```
+
+#### Setup script steps
+
+The script, [`setup-linux-vista-dev.sh`](setup-linux-vista-dev.sh), checks
+your machine first, VS Code included, and changes nothing if something is
+missing. Then it:
+
+1. installs Docker if it is not there, and adds you to the `docker` group;
+2. installs the toolkit into `~/vista-toolkit`, puts it on your `PATH`, and
+   adds its extensions to VS Code;
+3. downloads `worldvista/vehu`, installs MSL and VSL on it, and saves it as
+   the image `vehu-dev:ready`;
+4. starts your copy, `myvista`, and adds the `vista-fresh` command to
+   `~/.bashrc`.
+
+<details>
+<summary>Options</summary>
+
+They go after `| bash -s --`:
+
+- `--version V`: install toolkit release `V` instead of the newest.
+- `--name NAME`: call your VistA `NAME` instead of `myvista`.
+- `--port N`: publish its RPC Broker on port `N` instead of `9430`.
+- `--help`: print the options and stop.
+
+</details>
+
+</details>
+
+<details>
+<summary><b>3. Set up VS Code</b></summary>
+
+VS Code is where you work on your code. The toolkit's three extensions add:
+
+- **M Language Tools**: lint findings as you type, and your tests run from
+  the Testing view;
+- **VistA Compass**: what each routine in your VistA calls, and what calls it;
+- **VistA Atlas**: the VA's VistA manuals, to search and read.
+
+Installing the toolkit added the extensions. If you installed VS Code later,
+run the install script (Install the toolkit only, under
+[Installation](#installation)) again. If VS Code was open,
+run **Developer: Reload Window** from its command palette.
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Ctrl+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
+
+</details>
+
+<details>
+<summary><b>4. First application tutorial</b></summary>
+
+Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
+ship it as a KIDS build and back it out, then write a module of your own,
+test-first.
+
+The page works on `myvista`. On a remote VistA, type its `<name>` in place of
+`myvista`.
+
+</details>
+
+<details>
+<summary><b>Install the toolkit only, without VistA</b></summary>
 
 If you will install VistA, go straight to
-[that section](#install-vista): its script installs the toolkit too.
+step 2, Install VistA: its script installs the toolkit too.
 
 Open Terminal and run:
 
@@ -93,96 +193,14 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 
 </details>
 
-## Install VistA
-
-The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
-VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
-if it is not there, and updates it if a newer release is out.
-
-Open Terminal and run this, as your own user:
-
-```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
-```
-
-If the script installed Docker or added you to the `docker` group, log out and
-in again: only a new login is in the group. Then open a new Terminal window, so
-that the toolkit is on your `PATH`, and check your VistA:
-
-```bash
-v profile check --all
-```
-
-`myvista` should be ready. Run a line of M on it, and read three entries of
-its OPTION file:
-
-```bash
-m engine exec --instance myvista 'write "hello",!'
-v db rows 19 --max 3 --instance myvista
-```
-
-### Setup script steps
-
-The script, [`setup-linux-vista-dev.sh`](setup-linux-vista-dev.sh), checks
-your machine first, VS Code included, and changes nothing if something is
-missing. Then it:
-
-1. installs Docker if it is not there, and adds you to the `docker` group;
-2. installs the toolkit into `~/vista-toolkit`, puts it on your `PATH`, and
-   adds its extensions to VS Code;
-3. downloads `worldvista/vehu`, installs MSL and VSL on it, and saves it as
-   the image `vehu-dev:ready`;
-4. starts your copy, `myvista`, and adds the `vista-fresh` command to
-   `~/.bashrc`.
-
-<details>
-<summary>Options</summary>
-
-They go after `| bash -s --`:
-
-- `--version V`: install toolkit release `V` instead of the newest.
-- `--name NAME`: call your VistA `NAME` instead of `myvista`.
-- `--port N`: publish its RPC Broker on port `N` instead of `9430`.
-- `--help`: print the options and stop.
-
 </details>
-
-## Set up VS Code
-
-VS Code is where you work on your code. The toolkit's three extensions add:
-
-- **M Language Tools**: lint findings as you type, and your tests run from
-  the Testing view;
-- **VistA Compass**: what each routine in your VistA calls, and what calls it;
-- **VistA Atlas**: the VA's VistA manuals, to search and read.
-
-Installing the toolkit added the extensions. If you installed VS Code later,
-run [the install script](#install-the-toolkit) again. If VS Code was open,
-run **Developer: Reload Window** from its command palette.
-
-1. Open the folder you work in. If VS Code says **Restricted Mode**, which
-   keeps these extensions off, choose **Manage**, then **Trust**.
-2. From the command palette (Ctrl+Shift+P), run **VistA Compass: Choose the
-   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
-   reads that VistA's routines, which takes a few minutes.
-3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
-   manuals' index, about 112 MB.
-
-M Language Tools uses `myvista` unless you choose another VistA. For a
-remote one, run **M: Choose Instance** and pick it, once in each folder.
-
-## First application tutorial
-
-Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
-ship it as a KIDS build and back it out, then write a module of your own,
-test-first.
-
-The page works on `myvista`. On a remote VistA, type its `<name>` in place of
-`myvista`.
 
 ## Manage VistA instances
 
-### Reset, add and remove instances
+Day-to-day work after installation.
+
+<details>
+<summary><b>Reset, add and remove instances</b></summary>
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
@@ -200,7 +218,10 @@ you when it does. Each copy uses a few GB of disk, and gives them back when
 it is thrown away. Copies start again by themselves with Docker, unless
 you stopped them.
 
-### The RPC Broker
+</details>
+
+<details>
+<summary><b>The RPC Broker</b></summary>
 
 `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, on this
 machine alone. CPRS is not part of this setup.
@@ -214,7 +235,10 @@ and verify codes. The sign-on greeting lists them:
 v db get 8989.3 1 --fields 240 --instance myvista
 ```
 
-## Update
+</details>
+
+<details>
+<summary><b>Update</b></summary>
 
 Open Terminal and run the setup script again:
 
@@ -227,9 +251,10 @@ again with its MSL and VSL. The older release is removed, with anything you
 saved in its folder: keep your own work somewhere else.
 
 If you have not installed VistA, run
-[the install script](#install-the-toolkit) again instead.
+the install script (Install the toolkit only, under
+[Installation](#installation)) again instead.
 
-### Update VistA instances
+#### Update VistA instances
 
 Your copies are left alone, with your work and the earlier release's MSL and
 VSL. See where each stands:
@@ -258,7 +283,10 @@ that has no name, and asks first:
 docker image prune
 ```
 
-## Troubleshooting
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 **The setup script stopped.** It says why. Put that right, then run it again: it
 carries on from there.
@@ -273,7 +301,10 @@ is up:
 m instance check myvista
 ```
 
-## Uninstall
+</details>
+
+<details>
+<summary><b>Uninstall</b></summary>
 
 Open Terminal and run:
 
@@ -295,6 +326,8 @@ removed as `myvista` is, without the `v profile` line.
 If the script installed Docker,
 `sudo apt-get remove docker.io` removes it, and
 `sudo gpasswd -d $USER docker` takes you out of its group.
+
+</details>
 
 ## Remote VistA on IRIS (optional)
 
