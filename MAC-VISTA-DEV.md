@@ -35,11 +35,11 @@ To have your VistA copies start whenever you sign in to the Mac, turn on
 **Start Docker Desktop when you sign in to your computer** in Docker
 Desktop's **Settings → General**.
 
-### 2. VS Code (recommended)
+### 2. VS Code (optional)
 
 Install [VS Code](https://code.visualstudio.com) and start it once before
-you run the script, which adds the toolkit's extensions to it. If you
-install it later, run the script again.
+you run the script, which adds the toolkit's extensions to it. Afterwards,
+[set up VS Code](README.md#set-up-vs-code-optional).
 
 ## Run the setup script
 
@@ -139,19 +139,6 @@ A new copy takes a little while to answer; `m instance check myvista` tells
 you when it does. Each copy uses a few GB of disk, and gives them back when
 it is thrown away. Copies start again by themselves with Docker Desktop,
 unless you stopped them.
-
-## Your editor
-
-The script adds M Language Tools, VistA Compass and VistA Atlas to VS Code.
-If VS Code was open, reload its window: **Developer: Reload Window**.
-
-- **M Language Tools** runs tests, coverage and code on `myvista`, with
-  nothing to choose.
-- **VistA Compass** shows what your VistA's routines call and are called by.
-  Choose your VistA once: **VistA Compass: Choose the VistA…** from the
-  command palette (Cmd+Shift+P), then `myvista`.
-- **VistA Atlas** shows the VA's manuals: **VistA Atlas: Open Navigator**.
-  The first time, it downloads its index, about 112 MB.
 
 ## The RPC Broker
 

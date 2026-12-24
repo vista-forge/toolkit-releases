@@ -24,6 +24,7 @@ below are in the order you do them.
 - [Install the toolkit](#install-the-toolkit)
 - [Install a local VistA](#install-a-local-vista)
 - [Access a remote VistA (optional)](#access-a-remote-vista-optional)
+- [Set up VS Code (optional)](#set-up-vs-code-optional)
 - [Your first app](#your-first-app)
 - [License and source](#license-and-source)
 - [Questions and issues](#questions-and-issues)
@@ -40,7 +41,7 @@ VistA, you need neither Docker nor WSL, and little disk space.
 - 8 GB of memory and 40 GB of free disk.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/),
   installed and running.
-- Optional: [VS Code](https://code.visualstudio.com).
+- Optional: [VS Code](https://code.visualstudio.com) 1.125 or later.
 
 </details>
 
@@ -56,8 +57,8 @@ VistA, you need neither Docker nor WSL, and little disk space.
   wsl --install -d Ubuntu-24.04
   ```
 
-- Optional: [VS Code](https://code.visualstudio.com) on Windows, with its
-  WSL extension.
+- Optional: [VS Code](https://code.visualstudio.com) 1.125 or later on
+  Windows, with its WSL extension.
 
 You do not install Docker yourself: the local VistA's setup script puts it in
 Ubuntu.
@@ -71,7 +72,7 @@ Ubuntu.
 - 8 GB of memory and 30 GB of free disk.
 - Ubuntu or Debian, where the local VistA's setup script installs Docker with
   `sudo`; or another distribution with Docker installed and running.
-- Optional: [VS Code](https://code.visualstudio.com).
+- Optional: [VS Code](https://code.visualstudio.com) 1.125 or later.
 
 </details>
 
@@ -308,7 +309,7 @@ Open a new Terminal window. Then check that `myvista` is ready:
 v profile check --all
 ```
 
-Options, updating, editor setup and uninstall:
+Options, updating and uninstall:
 [VistA development on a Mac](MAC-VISTA-DEV.md).
 
 </details>
@@ -328,7 +329,7 @@ Open a new Ubuntu window. Then check that `myvista` is ready:
 v profile check --all
 ```
 
-Options, updating, editor setup and uninstall:
+Options, updating and uninstall:
 [VistA development on Windows](WINDOWS-VISTA-DEV.md).
 
 </details>
@@ -349,7 +350,7 @@ first. Then check that `myvista` is ready:
 v profile check --all
 ```
 
-Options, updating, editor setup and uninstall:
+Options, updating and uninstall:
 [VistA development on Linux](LINUX-VISTA-DEV.md).
 
 </details>
@@ -495,6 +496,97 @@ Then install it. This changes the VistA:
 ```sh
 v pkg install m-stdlib --instance <name> --commit
 ```
+
+</details>
+
+## Set up VS Code (optional)
+
+Everything the toolkit does works from a terminal. In VS Code, its three
+extensions add:
+
+- **M Language Tools**: lint findings as you type, and your tests run from
+  the Testing view;
+- **VistA Compass**: what each routine in your VistA calls, and what calls it;
+- **VistA Atlas**: the VA's VistA manuals, to search and read.
+
+<details>
+<summary><b>Mac</b></summary>
+
+Installing the toolkit added the extensions. If you installed VS Code later,
+run [the install script](#install-the-toolkit) again. If VS Code was open,
+run **Developer: Reload Window** from its command palette.
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Cmd+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+**For a local VistA,** the extensions go into Ubuntu, where your code is. In
+Ubuntu, add them, and again after each toolkit update:
+
+```sh
+cd ~/vista-toolkit/current/vscode
+code --install-extension m-language-tools.vsix \
+    --install-extension vista-compass.vsix \
+    --install-extension vista-atlas.vsix
+```
+
+Then open VS Code from Ubuntu, in the folder you work in:
+
+```sh
+code .
+```
+
+**For a remote VistA,** installing the toolkit in PowerShell added the
+extensions. If you installed VS Code later, run
+[the install script](#install-the-toolkit) again. Open VS Code from Windows.
+
+In either window:
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Ctrl+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
+
+More on working in Ubuntu from VS Code, and what to do if it cannot find `m`:
+[VistA development on Windows](WINDOWS-VISTA-DEV.md#working-in-vs-code).
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+Installing the toolkit added the extensions. If you installed VS Code later,
+run [the install script](#install-the-toolkit) again. If VS Code was open,
+run **Developer: Reload Window** from its command palette.
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Ctrl+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
 
 </details>
 

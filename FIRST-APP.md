@@ -128,6 +128,20 @@ folder above this one, often your home folder, has made `m` take that folder
 for the project. Move that file away, delete `~/zzloop`, and create the
 module again.
 
+## The same in VS Code
+
+With [VS Code set up](README.md#set-up-vs-code-optional), open the
+`user-card` folder in it.
+
+- **Run the tests:** open the Testing view, the flask in the left bar, and
+  choose **Run Tests**. The results show beside each test.
+- **See what calls a routine:** open `src/ZZCARDV.m` and point at `DIQ` in
+  `GETS^DIQ`. VistA Compass shows FileMan's routine DIQ: what calls it most,
+  what it calls, and the globals it uses.
+- **Find its manual:** right-click `GETS^DIQ` and choose **VistA Compass:
+  Find in Docs (VistA Atlas)**. VistA Atlas lists the manuals that mention
+  it.
+
 ## Where to go next
 
 More examples are in `~/vista-toolkit/current`:

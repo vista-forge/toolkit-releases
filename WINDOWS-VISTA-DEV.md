@@ -37,12 +37,11 @@ Start menu, or type this in PowerShell:
 wsl -d Ubuntu-24.04
 ```
 
-### 2. VS Code (recommended)
+### 2. VS Code (optional)
 
 Install [VS Code](https://code.visualstudio.com) on Windows, then its
-**WSL** extension from the Extensions view. The toolkit's own VS Code
-extensions are installed after the script, as
-[Working in VS Code](#working-in-vs-code) tells.
+**WSL** extension from the Extensions view. After the script,
+[set up VS Code](README.md#set-up-vs-code-optional), extensions included.
 
 ## Run the setup script
 
@@ -143,122 +142,35 @@ you stopped them.
 
 ## Working in VS Code
 
+[Set up VS Code](README.md#set-up-vs-code-optional) first: it adds the extensions
+in Ubuntu and chooses your VistA.
+
 VS Code runs on Windows and works inside Ubuntu through its **WSL**
-extension. In a WSL window, everything except the window itself is in
-Ubuntu: the folder you open, the terminal, and the toolkit's extensions.
-`m`, `v` and your VistA copy are there too. The box at the bottom left
-of the window says which window you are in. It reads
-**WSL: Ubuntu-24.04** in a WSL window, and is empty in a plain Windows
-one. Everything below is done in a WSL window.
+extension. In a WSL window, the folder you open, the terminal and the
+toolkit's extensions are all in Ubuntu, with `m`, `v` and your VistA. The box
+at the bottom left reads **WSL: Ubuntu-24.04** in a WSL window, and is empty
+in a plain Windows one.
 
-### Once, after the setup script
+`code .` in Ubuntu opens the folder you are in. From VS Code itself, run
+**WSL: Connect to WSL** from the command palette (Ctrl+Shift+P), then
+**File → Open Folder…**.
 
-A WSL window that was open while the script ran cannot see the toolkit
-or the `docker` group yet. Close every VS Code window, then run this in
+An extension installed in VS Code on Windows does not run in a WSL window:
+the Extensions view lists the two apart.
+
+### When VS Code cannot find `m`, or cannot reach Docker
+
+If M Language Tools or Compass says `m` is not on the path, or a run
+says permission was denied on Docker, the WSL window started before the
+setup script finished. Close every VS Code window, then run this in
 PowerShell:
 
 ```powershell
 wsl --shutdown
 ```
 
-This stops Ubuntu. It starts again, and your VistA copy with it, the
-next time you open Ubuntu or a WSL window.
-
-### 1. Open a folder in a WSL window
-
-`m new`, in step 4, writes into the folder it runs in. So make a folder
-for your module first, then open it. In Ubuntu:
-
-```bash
-mkdir -p ~/zzhello
-cd ~/zzhello
-code .
-```
-
-`code .` opens the folder in a WSL window. The first time, VS Code
-spends a minute installing its server in Ubuntu. Or, from VS Code
-itself: run **WSL: Connect to WSL** from the command palette
-(Ctrl+Shift+P), then **File → Open Folder…**, then `~/zzhello`.
-
-### 2. Install the toolkit's extensions in that window
-
-Open the Extensions view (Ctrl+Shift+X) and choose
-**… → Install from VSIX…**. The file chooser shows Ubuntu's files.
-From `~/vista-toolkit/current/vscode/`, install these, in this
-order:
-
-1. `m-language-tools.vsix`
-2. `vista-compass.vsix`, which needs the first
-3. `vista-atlas.vsix`
-
-Do this once; every WSL window then has them. The Extensions view lists
-them under the WSL heading, not the local one. An extension installed
-in VS Code on Windows itself, for example by the toolkit's Windows
-install script, does not run in a WSL window. VS Code shows an
-**Install in WSL: Ubuntu-24.04** button beside it instead.
-
-### 3. Use the terminal
-
-**Terminal → New Terminal** (Ctrl+\`) opens bash in Ubuntu, in your
-folder. Every command on this page works there:
-
-```bash
-m engine status --instance myvista
-```
-
-### 4. Write a module test-first
-
-In the terminal, make a module: a routine, its test suite and a lint
-profile. This needs no engine:
-
-```bash
-m new ZZHELLO
-```
-
-That writes the routine `src/ZZHELLO.m`, its test `tests/ZZHELLOTST.m`,
-the project's `.m-cli.toml`, and four files for git and AI assistants.
-See the test fail first, which proves it can:
-
-```bash
-m test --expect-red --instance myvista tests
-```
-
-Then write the code in `src/ZZHELLO.m` and the real test cases in
-`tests/ZZHELLOTST.m`. Run the tests until they pass, in the terminal or
-from the Testing view (the flask icon in the left bar):
-
-```bash
-m test --instance myvista tests
-```
-
-### 5. What each extension gives you
-
-**M Language Tools** colours M files and shows the linter's findings as
-you type: the same findings `m lint` reports. It also formats and
-outlines routines. Its Testing view finds every `*TST.m` suite, runs it
-on your copy, and shows which lines each run covered. **M: Execute
-Selection on the Engine** runs the selected M lines. Everything runs on
-the default instance, `myvista`, with nothing to choose; to use another
-copy in a folder, run **M: Choose Instance**, or click the instance's
-name in the status bar.
-
-**VistA Compass** works on one VistA. Choose your copy once: run
-**VistA Compass: Choose the VistA…**, then pick `myvista`. The first
-time, Compass builds its tables from the copy, which takes a while. Its
-sidebar shows, beside the routine in front of you, what that routine
-calls and what calls it. It also shows every routine in the copy, the
-state of the tools, engines, MSL and VSL, and Compass's own pages,
-under Documentation.
-
-**VistA Atlas** shows the VA's manuals in VS Code. Run
-**VistA Atlas: Open Navigator**. The first time, it downloads the
-manuals index, about 112 MB.
-
-### When VS Code cannot find `m`, or cannot reach Docker
-
-If M Language Tools or Compass says `m` is not on the path, or a run
-says permission was denied on Docker, the WSL window started before the
-script finished. Do "Once, after the setup script", above.
+This stops Ubuntu. It starts again, and your VistA with it, the next time
+you open Ubuntu or a WSL window.
 
 If `m` is still not found, name the two programs in the window's
 settings. Run **Preferences: Open Remote Settings (JSON)

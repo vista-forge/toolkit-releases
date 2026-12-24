@@ -97,7 +97,8 @@ m engine exec --instance myvista 'write "hello",!'
 v db rows 19 --max 3 --instance myvista
 ```
 
-Now write [your first app](FIRST-APP.md).
+Now write [your first app](FIRST-APP.md). To work in VS Code,
+[set it up](README.md#set-up-vs-code-optional) first.
 
 ## A disposable VistA
 
@@ -116,19 +117,6 @@ A new copy takes a little while to answer; `m instance check myvista` tells
 you when it does. Each copy uses a few GB of disk, and gives them back when
 it is thrown away. Copies start again by themselves with Docker, unless
 you stopped them.
-
-## Your editor
-
-The setup adds M Language Tools, VistA Compass and VistA Atlas to VS Code if
-VS Code is installed. If you install VS Code later, run the setup again.
-
-- **M Language Tools** runs tests, coverage and code on `myvista`, with
-  nothing to choose.
-- **VistA Compass** shows what your VistA's routines call and are called by.
-  Choose your VistA once: **VistA Compass: Choose the VistA…** from the
-  command palette (Ctrl+Shift+P), then `myvista`.
-- **VistA Atlas** shows the VA's manuals: **VistA Atlas: Open Navigator**.
-  The first time, it downloads its index, about 112 MB.
 
 ## The RPC Broker
 
