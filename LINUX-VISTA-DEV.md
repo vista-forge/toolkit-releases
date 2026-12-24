@@ -9,8 +9,20 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Mac](MAC-VISTA-DEV.md).
 
 ## Contents
 
-- [Installation](#installation): 1. Prerequisites · 2. Install VistA · 3. Set up VS Code · 4. First application tutorial · Install the toolkit only
-- [Manage VistA instances](#manage-vista-instances): Reset, add and remove instances · The RPC Broker · Update · Troubleshooting · Uninstall
+- [Installation](#installation)
+  - 1. Prerequisites
+  - 2. Install VistA
+    - Setup script steps
+  - 3. Set up VS Code
+  - 4. First application tutorial
+  - Install the toolkit only, without VistA
+- [Manage VistA instances](#manage-vista-instances)
+  - Reset, add and remove instances
+  - The RPC Broker
+  - Update
+    - Update VistA instances
+  - Troubleshooting
+  - Uninstall
 - [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
 
 ## Installation
