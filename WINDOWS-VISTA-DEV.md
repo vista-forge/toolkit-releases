@@ -628,60 +628,10 @@ extensions are uninstalled in VS Code's Extensions view.
 
 ## Remote VistA on IRIS (optional)
 
-If your organization provides an IRIS VistA you may develop on, the same
-commands reach it through the IRIS web interface. Use a VistA you may change,
-never production. The commands here are for PowerShell; without WSL, first
-[install the toolkit there](#remote-vista-on-iris-optional), below.
-
-Ask whoever manages it for:
-
-- `<server>`, its web server and port, such as `vista.example.org:52773`;
-- `<namespace>`, the IRIS namespace VistA is in;
-- `<account>`, an IRIS account whose roles grant use of `%Development` and
-  read and write on VistA's database.
-
-`<name>` is the name you choose for it.
-
-Open Terminal, which starts in PowerShell, and name the VistA:
-
-```powershell
-m instance create <name> --engine iris `
-    --url http://<server>/api/atelier/v1/ `
-    --login <name> --set namespace=<namespace>
-```
-
-Store your account. It asks for the password:
-
-```powershell
-m instance login set <name> --user <account>
-```
-
-Give it a profile, so that VistA Compass offers it:
-
-```powershell
-v profile create <name>
-```
-
-Check that it answers and has MSL, shown as m-stdlib:
-
-```powershell
-v profile check --all
-```
-
-If MSL is missing, preview the install, which changes nothing:
-
-```powershell
-v pkg install m-stdlib --instance <name>
-```
-
-Then install it. This changes the VistA:
-
-```powershell
-v pkg install m-stdlib --instance <name> --commit
-```
+A VistA your organization runs on InterSystems IRIS, reached over its web interface.
 
 <details>
-<summary><b>Install the toolkit in PowerShell</b></summary>
+<summary><b>1. Install the toolkit in PowerShell</b></summary>
 
 Open Terminal and run:
 
@@ -748,7 +698,64 @@ They go after the script block:
 </details>
 
 <details>
-<summary><b>VS Code extensions for a remote VistA</b></summary>
+<summary><b>2. Connect to the remote VistA</b></summary>
+
+If your organization provides an IRIS VistA you may develop on, the same
+commands reach it through the IRIS web interface. Use a VistA you may change,
+never production. The commands here are for PowerShell; without WSL, install the toolkit
+there first (step 1).
+
+Ask whoever manages it for:
+
+- `<server>`, its web server and port, such as `vista.example.org:52773`;
+- `<namespace>`, the IRIS namespace VistA is in;
+- `<account>`, an IRIS account whose roles grant use of `%Development` and
+  read and write on VistA's database.
+
+`<name>` is the name you choose for it.
+
+Open Terminal, which starts in PowerShell, and name the VistA:
+
+```powershell
+m instance create <name> --engine iris `
+    --url http://<server>/api/atelier/v1/ `
+    --login <name> --set namespace=<namespace>
+```
+
+Store your account. It asks for the password:
+
+```powershell
+m instance login set <name> --user <account>
+```
+
+Give it a profile, so that VistA Compass offers it:
+
+```powershell
+v profile create <name>
+```
+
+Check that it answers and has MSL, shown as m-stdlib:
+
+```powershell
+v profile check --all
+```
+
+If MSL is missing, preview the install, which changes nothing:
+
+```powershell
+v pkg install m-stdlib --instance <name>
+```
+
+Then install it. This changes the VistA:
+
+```powershell
+v pkg install m-stdlib --instance <name> --commit
+```
+
+</details>
+
+<details>
+<summary><b>3. VS Code extensions for a remote VistA</b></summary>
 
 Installing the toolkit in PowerShell added the extensions. If you installed VS
 Code later, run [the install script](#remote-vista-on-iris-optional) again.

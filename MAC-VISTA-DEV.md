@@ -363,6 +363,11 @@ Desktop, then move it from Applications to the Bin.
 
 ## Remote VistA on IRIS (optional)
 
+A VistA your organization runs on InterSystems IRIS, reached over its web interface.
+
+<details>
+<summary><b>Connect to the remote VistA</b></summary>
+
 If your organization provides an IRIS VistA you may develop on, the same
 commands reach it through the IRIS web interface. Use a VistA you may change,
 never production.
@@ -413,3 +418,5 @@ Then install it. This changes the VistA:
 ```sh
 v pkg install m-stdlib --instance <name> --commit
 ```
+
+</details>
