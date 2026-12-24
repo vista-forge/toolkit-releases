@@ -11,35 +11,8 @@ Other systems: [Mac](MAC-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 ## Contents
 
 - [Installation](#installation)
-  - 1. Shell environments: Windows host (PowerShell) and WSL guest (bash)
-  - 2. Prerequisites
-    - Install WSL 2 and Ubuntu 24.04
-    - Enter and exit the WSL shell
-    - Install VS Code and the WSL extension
-  - 3. Install VistA
-    - Setup script steps
-  - 4. Set up VS Code
-    - Open a WSL folder in VS Code
-    - Configure the extensions
-    - VS Code WSL remote architecture
-    - Access WSL files from Windows
-    - Run Windows programs from WSL (interop)
-  - 5. First application tutorial
-  - Install the toolkit only, without VistA
 - [Manage VistA instances](#manage-vista-instances)
-  - Reset, add and remove instances
-  - Terminal file manager and editor (ranger, micro)
-  - The RPC Broker
-  - WSL disk and memory limits
-  - Update
-    - Update VistA instances
-  - Troubleshooting
-    - `code`: command not found in WSL
-    - VS Code cannot find `m`, or cannot reach Docker
-  - Uninstall
 - [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
-  - Install the toolkit in PowerShell
-  - VS Code extensions for a remote VistA
 
 ## Installation
 

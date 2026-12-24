@@ -11,20 +11,7 @@ Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 ## Contents
 
 - [Installation](#installation)
-  - 1. Prerequisites
-  - 2. Install VistA
-    - Setup script steps
-  - 3. Set up VS Code
-  - 4. First application tutorial
-  - Install the toolkit only, without VistA
 - [Manage VistA instances](#manage-vista-instances)
-  - Reset, add and remove instances
-  - The RPC Broker
-  - Docker Desktop disk and memory limits
-  - Update
-    - Update VistA instances
-  - Troubleshooting
-  - Uninstall
 - [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
 
 ## Installation
