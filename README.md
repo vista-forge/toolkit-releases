@@ -35,14 +35,6 @@ With a VistA in place, follow **[First application tutorial](FIRST-APP.md)**, th
 every platform: run an example application's tests, ship it as a KIDS build and
 back it out, then write a module of your own, test-first.
 
-## License and source
-
-The programs and M Language Tools are licensed under the GNU Affero General
-Public License, version 3 or later, or a commercial license: see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). VistA Compass and VistA Atlas are
-under the MIT license. Each one's license is in the download's `licenses/`
-folder. The source is available on request: open an issue.
-
 ## Questions and issues
 
 Open an issue in this repository.
