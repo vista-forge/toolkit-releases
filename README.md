@@ -17,7 +17,7 @@ download:
 You work on VistA, which runs on your own machine, or on a remote IRIS
 VistA your organization provides.
 
-## Platforms
+## Setup
 
 Each page has the whole path for its platform, in the order you do it: what you
 need first, installing the toolkit, VistA, a remote VistA, VS Code, and
@@ -25,9 +25,9 @@ later updating and uninstalling.
 
 | Platform | You need | Start here |
 |---|---|---|
-| Mac | Apple Silicon, M1 or later | **[Set up on a Mac](MAC-VISTA-DEV.md)** |
-| Windows | Windows 11 on Intel or AMD | **[Set up on Windows](WINDOWS-VISTA-DEV.md)** |
-| Linux | A 64-bit Intel or AMD processor | **[Set up on Linux](LINUX-VISTA-DEV.md)** |
+| Mac | Apple Silicon, M1 or later | **[Mac setup](MAC-VISTA-DEV.md)** |
+| Windows | Windows 11 on Intel or AMD | **[Windows setup](WINDOWS-VISTA-DEV.md)** |
+| Linux | A 64-bit Intel or AMD processor | **[Linux setup](LINUX-VISTA-DEV.md)** |
 
 ## First application tutorial
 

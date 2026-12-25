@@ -1,4 +1,4 @@
-# The vista-forge toolkit on Windows
+# Windows setup
 
 Windows 11, a VistA of your own in Docker, the toolkit and VS Code.
 
@@ -362,29 +362,6 @@ Ubuntu runs Windows programs by name, with `.exe` on the end:
 `wslview` comes with the setup script. If none of these is found, see
 `code`: command not found in WSL, under Troubleshooting in
 [Manage VistA instances](#manage-vista-instances).
-
-</details>
-
-<details>
-<summary><b>6. Tutorial</b></summary>
-
-Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
-ship it as a KIDS build and back it out, then write a module of your own,
-test-first.
-
-The page works on `myvista`. On a remote VistA, type its `<name>` in place of
-`myvista`.
-
-The commands are for Ubuntu, which you open from Terminal; that includes a
-remote VistA. If you skipped WSL and installed the toolkit in PowerShell
-only, work in PowerShell instead. End a line that continues with a backtick,
-where the page has `\`. Copy the example with these lines:
-
-```powershell
-$T = Split-Path (Get-Command m.exe).Path
-Copy-Item -Recurse "$T\toolkit\examples\user-card" $HOME
-Set-Location $HOME\user-card
-```
 
 </details>
 
@@ -760,5 +737,21 @@ v pkg install m-stdlib --instance <name> --commit
 Installing the toolkit in PowerShell added the extensions. If you installed VS
 Code later, run [the install script](#remote-vista-on-iris-optional) again.
 Open VS Code from the Start menu.
+
+</details>
+
+<details>
+<summary><b>4. First application tutorial in PowerShell</b></summary>
+
+[First application tutorial](FIRST-APP.md) gives its commands for Ubuntu. If
+you installed the toolkit in PowerShell only, run them in PowerShell: type your
+VistA's `<name>` in place of `myvista`, and end a line that continues with a
+backtick, where the page has `\`. Copy the example with these lines:
+
+```powershell
+$T = Split-Path (Get-Command m.exe).Path
+Copy-Item -Recurse "$T\toolkit\examples\user-card" $HOME
+Set-Location $HOME\user-card
+```
 
 </details>

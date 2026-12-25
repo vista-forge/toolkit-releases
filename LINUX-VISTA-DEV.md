@@ -1,4 +1,4 @@
-# The vista-forge toolkit on Linux
+# Linux setup
 
 A Linux machine, a VistA of your own in Docker, the toolkit and VS Code.
 
@@ -171,18 +171,6 @@ run **Developer: Reload Window** from its command palette.
 
 M Language Tools uses `myvista` unless you choose another VistA. For a
 remote one, run **M: Choose Instance** and pick it, once in each folder.
-
-</details>
-
-<details>
-<summary><b>5. Tutorial</b></summary>
-
-Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
-ship it as a KIDS build and back it out, then write a module of your own,
-test-first.
-
-The page works on `myvista`. On a remote VistA, type its `<name>` in place of
-`myvista`.
 
 </details>
 

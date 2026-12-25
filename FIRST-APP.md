@@ -8,7 +8,7 @@ You need the toolkit and VistA, `myvista`: set them up on
 [Linux](LINUX-VISTA-DEV.md). The commands are the same on a Mac, on Linux, and
 in Ubuntu on Windows. On a remote VistA, type its name in place of `myvista`;
 on Windows, see also
-[what differs in PowerShell](WINDOWS-VISTA-DEV.md#installation).
+[what differs in PowerShell](WINDOWS-VISTA-DEV.md#remote-vista-on-iris-optional).
 
 <details>
 <summary><b>Check the VistA instance</b></summary>
