@@ -177,7 +177,7 @@ EOF
 	[ -d /run/systemd/system ] || die "systemd is not running, and Docker needs it: put the two lines [boot] and systemd=true in /etc/wsl.conf, run wsl --shutdown in PowerShell, open Ubuntu again and run this again"
 	# VS Code on Windows is where the work is done, so it is needed too.
 	# Ubuntu finds its `code` through the Windows Path.
-	command -v code >/dev/null 2>&1 || die "VS Code was not found from Ubuntu. Install it on Windows, in PowerShell: winget install Microsoft.VisualStudioCode, then: code --install-extension ms-vscode-remote.remote-wsl. Then open a new Terminal window, go into Ubuntu and run this again. If VS Code is installed, see code: command not found in WSL, under Troubleshooting on the toolkit's Windows page"
+	command -v code >/dev/null 2>&1 || die "VS Code was not found from Ubuntu. Install it on Windows, in PowerShell: winget install Microsoft.VisualStudioCode, then: code --install-extension ms-vscode-remote.remote-wsl. Then open a new Terminal window, start an Ubuntu (WSL) shell and run this again. If VS Code is installed, see code: command not found in WSL, under Troubleshooting on the toolkit's Windows page"
 	# Ubuntu's disk is a file on drive C, which WSL shows as /mnt/c, so the
 	# space Ubuntu can grow into is the space free on drive C. Once vehu is
 	# downloaded most of the room is already taken, so a second run skips
@@ -304,7 +304,7 @@ EOF
 	# ~/.bashrc and the docker group; this one has neither.
 	say ""
 	say "Done. Your VistA development machine is ready."
-	say "Open a new Terminal window and go into Ubuntu, to have the toolkit on your PATH and be in the docker group:"
+	say "Open a new Terminal window and start an Ubuntu (WSL) shell, to have the toolkit on your PATH and be in the docker group:"
 	say "    wsl"
 	say ""
 	say "Then, in Ubuntu:"

@@ -49,7 +49,7 @@ wsl --set-default Ubuntu-24.04
 
 #### Enter and exit the WSL shell
 
-To go into Ubuntu, open Terminal and type:
+To start an Ubuntu (WSL) shell, open Terminal and run:
 
 ```powershell
 wsl
@@ -162,7 +162,7 @@ at the end.
 The next step's setup script also checks the toolkit, and installs or updates
 it if needed, so you can skip this step if you go straight on to install VistA.
 
-Open Terminal, which starts in PowerShell, and go into Ubuntu:
+Open Terminal, which starts in PowerShell, and start an Ubuntu (WSL) shell:
 
 ```powershell
 wsl
@@ -179,7 +179,7 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/s
 ```
 
 It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
-check it, open a new Terminal window and go into Ubuntu again:
+check it, open a new Terminal window and start a new Ubuntu (WSL) shell:
 
 ```powershell
 wsl
@@ -204,7 +204,7 @@ The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
 VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
 if it is not there, and updates it if a newer release is out.
 
-Open Terminal and go into Ubuntu:
+Open Terminal and start an Ubuntu (WSL) shell:
 
 ```powershell
 wsl
@@ -220,9 +220,9 @@ Then run the script there, as your own user:
 curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-wsl-vista-dev.sh | bash
 ```
 
-When it finishes, open a new Terminal window and go into Ubuntu again, so that
-the toolkit is on your `PATH` and you are in the `docker` group. From now on,
-`wsl` opens in your Ubuntu home folder:
+When it finishes, open a new Terminal window and start a new Ubuntu (WSL)
+shell, so that the toolkit is on your `PATH` and you are in the `docker` group.
+From now on, `wsl` opens in your Ubuntu home folder:
 
 ```powershell
 wsl
@@ -290,7 +290,7 @@ The VistA setup script (step 4) added the extensions to VS Code's
 WSL side, in Ubuntu, where your code is. Running it again after a toolkit
 update brings them up to date.
 
-Open Terminal and go into Ubuntu:
+Open Terminal and start an Ubuntu (WSL) shell:
 
 ```powershell
 wsl
@@ -483,7 +483,7 @@ wsl --shutdown
 <details>
 <summary><b>Update</b></summary>
 
-Open Terminal and go into Ubuntu:
+Open Terminal and start an Ubuntu (WSL) shell:
 
 ```powershell
 wsl
@@ -555,7 +555,7 @@ Ubuntu finds `code` through your Windows `Path`. Do not run the
 Ubuntu, and you want the one on Windows.
 
 If you installed VS Code while Ubuntu was running, Ubuntu has not seen it yet.
-Run this in PowerShell, then go into Ubuntu again:
+Run this in PowerShell, then start a new Ubuntu (WSL) shell:
 
 ```powershell
 wsl --shutdown
@@ -574,7 +574,7 @@ ln -s "$P/Microsoft VS Code/bin/code" ~/.local/bin/code
 
 If VS Code was installed for all users, use
 `P="/mnt/c/Program Files"` instead. Open a new Terminal window
-and go into Ubuntu again; `code --version` now answers.
+and start a new Ubuntu (WSL) shell; `code --version` now answers.
 
 #### VS Code cannot find `m`, or cannot reach Docker
 
