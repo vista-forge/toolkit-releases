@@ -1,9 +1,6 @@
 # The vista-forge toolkit on Linux
 
-A Linux machine, a VistA of your own in Docker, the toolkit and VS Code. The page has three parts: [Installation](#installation), done
-once and in order; [Manage VistA instances](#manage-vista-instances), for every
-day after; and [Remote VistA on IRIS](#remote-vista-on-iris-optional), the
-special case. Select a step to open it.
+A Linux machine, a VistA of your own in Docker, the toolkit and VS Code.
 
 Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Mac](MAC-VISTA-DEV.md).
 

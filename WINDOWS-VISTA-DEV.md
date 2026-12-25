@@ -1,10 +1,6 @@
 # The vista-forge toolkit on Windows
 
-Windows 11, a VistA of your own in Docker, the toolkit and VS Code. The page has
-three parts: [Installation](#installation), done once and in order;
-[Manage VistA instances](#manage-vista-instances), for every day after; and
-[Remote VistA on IRIS](#remote-vista-on-iris-optional), the special case.
-Select a step to open it.
+Windows 11, a VistA of your own in Docker, the toolkit and VS Code.
 
 Other systems: [Mac](MAC-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 

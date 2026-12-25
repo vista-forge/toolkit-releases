@@ -1,10 +1,6 @@
 # The vista-forge toolkit on a Mac
 
-A Mac with Apple Silicon, a VistA of your own in Docker, the toolkit and VS
-Code. The page has three parts: [Installation](#installation), done
-once and in order; [Manage VistA instances](#manage-vista-instances), for every
-day after; and [Remote VistA on IRIS](#remote-vista-on-iris-optional), the
-special case. Select a step to open it.
+A Mac with Apple Silicon, a VistA of your own in Docker, the toolkit and VS Code.
 
 Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
