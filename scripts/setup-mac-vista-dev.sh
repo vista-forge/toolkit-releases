@@ -18,7 +18,7 @@
 #
 # It runs as the developer's own user, typed in iTerm:
 #
-#   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-mac-vista-dev.sh | bash
 #
 # Options go after `| bash -s --`; `--help` lists them.
 #
@@ -102,7 +102,7 @@ main() {
 	# public YottaDB for ARM; BASE and READY are the images this script
 	# makes from them; NEED_GB is the free space it asks for.
 	local ME=setup-mac-vista-dev.sh
-	local TOOLKIT_SCRIPT=https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh
+	local TOOLKIT_SCRIPT=https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-mac.sh
 	# VEHU is pinned to one build, the one this recipe was tested on, so a
 	# new vehu (which may change its layout, as the build of 2026-11-18
 	# did) never reaches a developer untested. REL is the YottaDB release

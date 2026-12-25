@@ -37,7 +37,7 @@ it if needed, so you can skip this step if you go straight on to install VistA.
 Open Terminal and run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-linux.sh | sh
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
@@ -82,7 +82,7 @@ echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.bashrc
 They go after `sh -s --`:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --no-vscode
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-linux.sh | sh -s -- --no-vscode
 ```
 
 </details>
@@ -99,7 +99,7 @@ if it is not there, and updates it if a newer release is out.
 Open Terminal and run this, as your own user:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-linux-vista-dev.sh | bash
 ```
 
 If the script installed Docker or added you to the `docker` group, log out and
@@ -120,7 +120,7 @@ v db rows 19 --max 3 --instance myvista
 
 #### Setup script steps
 
-The script, [`setup-linux-vista-dev.sh`](setup-linux-vista-dev.sh), checks
+The script, [`setup-linux-vista-dev.sh`](scripts/setup-linux-vista-dev.sh), checks
 your machine first, VS Code included, and changes nothing if something is
 missing. Then it:
 
@@ -234,7 +234,7 @@ v db get 8989.3 1 --fields 240 --instance myvista
 Open Terminal and run the setup script again:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-linux-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-linux-vista-dev.sh | bash
 ```
 
 A run with a newer release updates the toolkit, and `vehu-dev:ready` is made

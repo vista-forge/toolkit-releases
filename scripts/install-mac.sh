@@ -1,34 +1,34 @@
 #!/bin/sh
-# Installs the vista-forge toolkit on Linux (Intel or AMD, x86_64):
+# Installs the vista-forge toolkit on a Mac with Apple Silicon (arm64):
 #
-#   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-mac.sh | sh
 #
-# It downloads the newest release's Linux archive and SHA256SUMS, checks the
+# It downloads the newest release's Mac archive and SHA256SUMS, checks the
 # archive against its checksum, unpacks it into ~/vista-toolkit/<version>,
 # points ~/vista-toolkit/current at that folder, and puts `current` on
-# your PATH in your shell's start-up file. When VS Code's `code` is on PATH,
-# it then installs the toolkit's VS Code extensions, M Language Tools, VistA
-# Compass and (from 0.1.14) VistA Atlas, into it. In WSL that `code` is
-# Windows' VS Code, which puts them into its WSL side, beside the toolkit.
-# Last, it removes the toolkit's earlier releases from ~/vista-toolkit.
-# `sh -s -- --help` lists the options. The Mac has its own script,
-# install-mac.sh.
+# your PATH in your shell's start-up file. When VS Code is installed, it then
+# installs the toolkit's VS Code extensions, M Language Tools, VistA Compass
+# and (from 0.1.14) VistA Atlas, into it. Last, it removes the toolkit's
+# earlier releases from ~/vista-toolkit. `sh -s -- --help` lists the options.
+# Linux has its own script, install-linux.sh. Downloading with curl, as here,
+# leaves no quarantine mark, so macOS runs the programs, which Apple has not
+# signed; the mark is also cleared from a folder given with --from.
 set -eu
 
 REPO=https://github.com/vista-forge/toolkit-releases
-PLATFORM=linux_amd64
-ME=install-linux.sh
+PLATFORM=darwin_arm64
+ME=install-mac.sh
 
 usage() {
 	cat <<'EOF'
-Installs the vista-forge toolkit on Linux (Intel or AMD).
+Installs the vista-forge toolkit on a Mac with Apple Silicon.
 
 Options (after `| sh -s --` when the script is piped):
   --version V        install release V, such as 0.1.8, instead of the newest
   --dir DIR          install under DIR instead of ~/vista-toolkit
   --no-modify-path   leave your shell's start-up files alone and print the
                      line that puts the toolkit on your PATH
-  --from DIR         install from DIR, a folder holding a release's Linux
+  --from DIR         install from DIR, a folder holding a release's Mac
                      archive and its SHA256SUMS, instead of downloading
   --no-vscode        leave VS Code alone: do not install the toolkit's
                      VS Code extensions into it
@@ -78,14 +78,13 @@ done
 [ -z "$version" ] || [ -z "$from" ] || die "give --version or --from, not both"
 
 case $(uname -s) in
-Linux) ;;
-Darwin) die "this is a Mac: install with install-mac.sh instead" ;;
+Darwin) ;;
+Linux) die "this is Linux: install with install-linux.sh instead" ;;
 *) die "the toolkit is built for Linux and the Mac; this is $(uname -s)" ;;
 esac
-case $(uname -m) in
-x86_64 | amd64) ;;
-*) die "the Linux toolkit is built for Intel or AMD (x86_64); this machine is $(uname -m)" ;;
-esac
+# A shell running under Rosetta answers x86_64 on Apple Silicon too.
+[ "$(uname -m)" = arm64 ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] ||
+	die "the Mac toolkit is built for Apple Silicon (arm64); this Mac has an Intel processor"
 
 if [ -n "$from" ]; then
 	base=$from
@@ -114,18 +113,14 @@ trap 'exit 1' INT TERM
 get() {
 	if [ -n "$from" ]; then
 		cp "$from/$1" "$tmp/$1" 2>/dev/null || die "no $1 in $from"
-	elif command -v curl >/dev/null 2>&1; then
-		curl -fsSL -o "$tmp/$1" "$base/$1" || die "could not download $base/$1"
-	elif command -v wget >/dev/null 2>&1; then
-		wget -q -O "$tmp/$1" "$base/$1" || die "could not download $base/$1"
 	else
-		die "downloading needs curl or wget; install one and run this again"
+		curl -fsSL -o "$tmp/$1" "$base/$1" || die "could not download $base/$1"
 	fi
 }
 
 get SHA256SUMS
 line=$(grep "_${PLATFORM}\.tar\.gz\$" "$tmp/SHA256SUMS" | head -n 1) || true
-[ -n "$line" ] || die "that release has no Linux archive ($PLATFORM) in its SHA256SUMS"
+[ -n "$line" ] || die "that release has no Mac archive ($PLATFORM) in its SHA256SUMS; the first with one is 0.1.8"
 sum=${line%% *}
 archive=${line##* }
 archive=${archive#\*}
@@ -136,7 +131,7 @@ case $archive$release in
 esac
 
 get "$archive"
-got=$(sha256sum "$tmp/$archive" | cut -d ' ' -f 1)
+got=$(shasum -a 256 "$tmp/$archive" | cut -d ' ' -f 1)
 [ "$got" = "$sum" ] || die "the checksum of $archive is $got, but SHA256SUMS says $sum: nothing was installed"
 say "Checked $archive against SHA256SUMS."
 
@@ -148,6 +143,7 @@ else
 	tar -xzf "$tmp/$archive" -C "$tmp/unpacked"
 	set -- "$tmp/unpacked"/*
 	[ $# = 1 ] && [ -d "$1" ] || die "$archive does not hold one folder"
+	xattr -dr com.apple.quarantine "$1" 2>/dev/null || true
 	mv "$1" "$dest"
 	say "Unpacked it into $dest."
 fi
@@ -161,7 +157,7 @@ done
 
 path_line="export PATH=\"$bin:\$PATH\""
 case $(basename "${SHELL:-}") in
-bash) rc=$HOME/.bashrc ;;
+bash) rc=$HOME/.bash_profile ;;
 zsh) rc=$HOME/.zshrc ;;
 *) rc='' ;;
 esac
@@ -198,17 +194,15 @@ elif ! docker info </dev/null >/dev/null 2>&1; then
 fi
 
 # The toolkit's VS Code extensions, from its vscode/ folder (two in releases
-# from 0.1.6, VistA Atlas the third from 0.1.14), installed with VS Code's own `code` program, found on PATH,
-# where VS Code's packages put it (/usr/bin/code, /snap/bin/code). M
-# Language Tools goes first: VistA Compass depends on it; VistA Atlas is
+# from 0.1.6, VistA Atlas the third from 0.1.14), installed with VS Code's own `code` program. VS Code is
+# looked for where macOS keeps an app, the person's ~/Applications and then
+# /Applications, never on PATH, where a `code` may be another editor's.
+# M Language Tools goes first: VistA Compass depends on it; VistA Atlas is
 # third and, as the script is served for every release, only when the
 # release carries it. --force makes
 # VS Code hold this release's extensions even when it had newer ones. A
 # failure here leaves the toolkit installed: it is said, with the way to
-# install by hand, and the script carries on. In WSL a `code` on PATH is
-# Windows' VS Code; run from WSL, it installs into VS Code's WSL side
-# (~/.vscode-server/extensions), where the extensions find `m` and `v`
-# (measured in a fresh Ubuntu 24.04 on WSL, 2026-12-24).
+# install by hand, and the script carries on.
 vsix_dir=$bin/vscode
 atlas=''
 files_word=two
@@ -216,13 +210,20 @@ if [ -f "$vsix_dir/vista-atlas.vsix" ]; then
 	atlas=vista-atlas.vsix
 	files_word=three
 fi
-by_hand="in VS Code, use Extensions → … → Install from VSIX… on the $files_word files in $vsix_dir, m-language-tools.vsix first"
 if [ $vscode = 1 ]; then
+	code=''
+	for app in "$HOME/Applications" /Applications; do
+		cand="$app/Visual Studio Code.app/Contents/Resources/app/bin/code"
+		if [ -x "$cand" ]; then
+			code=$cand
+			break
+		fi
+	done
 	if [ ! -f "$vsix_dir/m-language-tools.vsix" ] || [ ! -f "$vsix_dir/vista-compass.vsix" ]; then
 		say "Release $release carries no VS Code extensions (they are in releases from 0.1.6): VS Code was left alone."
-	elif ! code=$(command -v code 2>/dev/null); then
-		say "VS Code was not found on your PATH (its program code), so its extensions were not installed."
-		say "Install VS Code, then run this script again; or, $by_hand."
+	elif [ -z "$code" ]; then
+		say "VS Code was not found in Applications, so its extensions were not installed."
+		say "Install VS Code, then run this script again; or, in VS Code, use Extensions → … → Install from VSIX… on the $files_word files in $vsix_dir."
 	else
 		failed=''
 		for ext in m-language-tools.vsix vista-compass.vsix $atlas; do
@@ -233,7 +234,7 @@ if [ $vscode = 1 ]; then
 			fi
 		done
 		if [ -n "$failed" ]; then
-			say "The toolkit is installed. To add the extensions, run this script again, or, $by_hand."
+			say "The toolkit is installed. To add the extensions, run this script again, or, in VS Code, use Extensions → … → Install from VSIX… on the $files_word files in $vsix_dir, m-language-tools.vsix first."
 		elif [ -n "$atlas" ]; then
 			say "Installed M Language Tools, VistA Compass and VistA Atlas in VS Code. If VS Code is open, reload its window (Developer: Reload Window)."
 		else

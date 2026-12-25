@@ -44,7 +44,7 @@ it if needed, so you can skip this step if you go straight on to install VistA.
 Open iTerm and run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-mac.sh | sh
 ```
 
 It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
@@ -93,7 +93,7 @@ macOS stops a program (Troubleshooting, under
 They go after `sh -s --`:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-mac.sh | sh -s -- --no-vscode
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-mac.sh | sh -s -- --no-vscode
 ```
 
 </details>
@@ -110,7 +110,7 @@ if it is not there, and updates it if a newer release is out.
 With Docker Desktop running, open iTerm and run this, as your own user:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-mac-vista-dev.sh | bash
 ```
 
 It downloads about 1.7 GB. Keep the Mac on power with its lid open until it
@@ -131,7 +131,7 @@ v db rows 19 --max 3 --instance myvista
 
 #### Setup script steps
 
-The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), checks your
+The script, [`setup-mac-vista-dev.sh`](scripts/setup-mac-vista-dev.sh), checks your
 Mac first, VS Code included, and changes nothing if something is missing.
 Then it:
 
@@ -257,7 +257,7 @@ docker builder prune -a
 Open iTerm and run the setup script again:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-mac-vista-dev.sh | bash
 ```
 
 A run with a newer release updates the toolkit, and `vehu-dev:ready` is made

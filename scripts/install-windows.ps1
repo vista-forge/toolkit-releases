@@ -1,7 +1,7 @@
 # Installs the vista-forge toolkit on Windows (Intel or AMD, 64-bit), in
 # Windows PowerShell:
 #
-#   irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1 | iex
+#   irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-windows.ps1 | iex
 #
 # It downloads the newest release's Windows zip and SHA256SUMS, checks the
 # zip against its checksum, unpacks it into

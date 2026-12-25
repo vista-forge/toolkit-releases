@@ -41,6 +41,12 @@ wsl --install -d Ubuntu-24.04
 Restart Windows if it asks you to. The first time Ubuntu opens, it asks you to
 choose a user name and password for it; `sudo` asks for that password later.
 
+Then, in PowerShell, make it the Linux that `wsl` opens. You do this once:
+
+```powershell
+wsl --set-default Ubuntu-24.04
+```
+
 #### Enter and exit the WSL shell
 
 To go into Ubuntu, open Terminal and type:
@@ -169,7 +175,7 @@ cd ~
 Then install the toolkit there:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-linux.sh | sh
 ```
 
 It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
@@ -211,7 +217,7 @@ cd ~
 Then run the script there, as your own user:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-wsl-vista-dev.sh | bash
 ```
 
 When it finishes, open a new Terminal window and go into Ubuntu again, so that
@@ -238,7 +244,7 @@ v db rows 19 --max 3 --instance myvista
 
 #### Setup script steps
 
-The script, [`setup-wsl-vista-dev.sh`](setup-wsl-vista-dev.sh), checks your
+The script, [`setup-wsl-vista-dev.sh`](scripts/setup-wsl-vista-dev.sh), checks your
 machine first, VS Code included, and changes nothing if something is missing.
 Then it:
 
@@ -486,7 +492,7 @@ wsl
 Then run the setup script again:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-wsl-vista-dev.sh | bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/setup-wsl-vista-dev.sh | bash
 ```
 
 A run with a newer release updates the toolkit, and `vehu-dev:ready` is made
@@ -562,11 +568,12 @@ user name in place of `<you>`:
 
 ```bash
 mkdir -p ~/.local/bin
-ln -s "/mnt/c/Users/<you>/AppData/Local/Programs/Microsoft VS Code/bin/code" ~/.local/bin/code
+P="/mnt/c/Users/<you>/AppData/Local/Programs"
+ln -s "$P/Microsoft VS Code/bin/code" ~/.local/bin/code
 ```
 
-If VS Code was installed for all users, the path starts
-`/mnt/c/Program Files/Microsoft VS Code` instead. Open a new Terminal window
+If VS Code was installed for all users, use
+`P="/mnt/c/Program Files"` instead. Open a new Terminal window
 and go into Ubuntu again; `code --version` now answers.
 
 #### VS Code cannot find `m`, or cannot reach Docker
@@ -629,7 +636,7 @@ A VistA your organization runs on InterSystems IRIS, reached over its web interf
 Open Terminal and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1 | iex
+irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-windows.ps1 | iex
 ```
 
 It installs into `%LOCALAPPDATA%\vista-toolkit`, puts the toolkit on your
@@ -683,7 +690,7 @@ $p = [Environment]::GetEnvironmentVariable('Path', 'User')
 They go after the script block:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-windows.ps1))) -NoVSCode
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/scripts/install-windows.ps1))) -NoVSCode
 ```
 
 </details>
