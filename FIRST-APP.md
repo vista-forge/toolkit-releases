@@ -10,32 +10,35 @@ in Ubuntu on Windows. On a remote VistA, type its name in place of `myvista`;
 on Windows, see also
 [what differs in PowerShell](WINDOWS-VISTA-DEV.md#installation).
 
-## Check the VistA instance
+<details>
+<summary><b>Check the VistA instance</b></summary>
 
-Open a new window of the application you type commands in:
+Open a terminal: iTerm on a Mac, Terminal on Linux or Windows.
 
-- on a Mac, iTerm;
-- on Linux, Terminal;
-- on Windows, Terminal, which starts in PowerShell. Then go into Ubuntu, where
-  you type every command on this page:
+On Windows, Terminal opens in PowerShell. Start an Ubuntu (WSL) shell from it,
+and run every command in this tutorial in that shell:
 
 ```powershell
 wsl
 ```
 
-See every VistA this machine knows, and whether it is ready:
+List the VistA instances configured on this machine, with their status:
 
 ```sh
 v profile check --all
 ```
 
-Ask your VistA what it is and what it holds:
+The `READY` column shows a check mark for `myvista`. Then show its engine
+version, connection and database:
 
 ```sh
 m engine status --instance myvista
 ```
 
-## Lint and test the example
+</details>
+
+<details>
+<summary><b>Lint and test the example</b></summary>
 
 Copy the `user-card` example, a small VistA application, into your home
 folder and go into it:
@@ -68,7 +71,10 @@ Measure how much of the code the tests cover, at least 85 percent:
 m coverage --instance myvista --min-percent=85 src tests
 ```
 
-## Build and install a KIDS build
+</details>
+
+<details>
+<summary><b>Build and install a KIDS build</b></summary>
 
 Build the KIDS file:
 
@@ -104,7 +110,10 @@ v pkg uninstall ZZCARD.kids --instance myvista \
     --commit --verify
 ```
 
-## Write a module, test-first
+</details>
+
+<details>
+<summary><b>Write a module, test-first</b></summary>
 
 Make a folder for the module and go into it:
 
@@ -140,7 +149,10 @@ folder above this one, often your home folder, has made `m` take that folder
 for the project. Move that file away, delete `~/zzloop`, and create the
 module again.
 
-## Run the tutorial in VS Code
+</details>
+
+<details>
+<summary><b>Run the tutorial in VS Code</b></summary>
 
 With VS Code set up, on [a Mac](MAC-VISTA-DEV.md#installation),
 [Windows](WINDOWS-VISTA-DEV.md#installation) or
@@ -157,7 +169,10 @@ folder.
   Find in Docs (VistA Atlas)**. VistA Atlas lists the manuals that mention
   it.
 
-## Next steps
+</details>
+
+<details>
+<summary><b>Next steps</b></summary>
 
 More examples are in `~/vista-toolkit/current`:
 
@@ -171,3 +186,5 @@ More examples are in `~/vista-toolkit/current`:
   they show.
 
 `m --help` and `v --help` list every command.
+
+</details>
