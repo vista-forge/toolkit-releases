@@ -38,7 +38,68 @@ space.
 </details>
 
 <details>
-<summary><b>2. Install VistA</b></summary>
+<summary><b>2. Install the toolkit</b></summary>
+
+The next step's setup script also checks the toolkit, and installs or updates
+it if needed, so you can skip this step if you go straight on to install VistA.
+
+Open Terminal and run:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
+adds the extensions to VS Code if you have it. Open a new Terminal window and
+check it:
+
+```sh
+m --version
+```
+
+<details>
+<summary>Install by hand</summary>
+
+Set `V` to the newest version on the
+[Releases page](https://github.com/vista-forge/toolkit-releases/releases):
+
+```
+V=0.1.27
+U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
+mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
+curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
+curl -fLO $U/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
+mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
+rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
+echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.bashrc
+```
+
+</details>
+
+<details>
+<summary>Options</summary>
+
+- `--version V`: install release `V` instead of the newest.
+- `--dir DIR`: install under `DIR`.
+- `--from DIR`: install from files you already downloaded, the archive and
+  `SHA256SUMS`.
+- `--no-modify-path`: leave your `PATH` alone and print what to add.
+- `--no-vscode`: leave VS Code alone.
+
+They go after `sh -s --`:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --no-vscode
+```
+
+</details>
+
+</details>
+
+<details>
+<summary><b>3. Install VistA</b></summary>
 
 The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
 VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
@@ -95,7 +156,7 @@ They go after `| bash -s --`:
 </details>
 
 <details>
-<summary><b>3. Set up VS Code</b></summary>
+<summary><b>4. Set up VS Code</b></summary>
 
 VS Code is where you work on your code. The toolkit's three extensions add:
 
@@ -105,7 +166,7 @@ VS Code is where you work on your code. The toolkit's three extensions add:
 - **VistA Atlas**: the VA's VistA manuals, to search and read.
 
 Installing the toolkit added the extensions. If you installed VS Code later,
-run the install script (Install the toolkit only, under
+run the toolkit install (step 2 of
 [Installation](#installation)) again. If VS Code was open,
 run **Developer: Reload Window** from its command palette.
 
@@ -123,7 +184,7 @@ remote one, run **M: Choose Instance** and pick it, once in each folder.
 </details>
 
 <details>
-<summary><b>4. First application tutorial</b></summary>
+<summary><b>5. First application tutorial</b></summary>
 
 Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
 ship it as a KIDS build and back it out, then write a module of your own,
@@ -131,67 +192,6 @@ test-first.
 
 The page works on `myvista`. On a remote VistA, type its `<name>` in place of
 `myvista`.
-
-</details>
-
-<details>
-<summary><b>Install the toolkit only, without VistA</b></summary>
-
-If you will install VistA, go straight to
-step 2, Install VistA: its script installs the toolkit too.
-
-Open Terminal and run:
-
-```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
-```
-
-It installs into `~/vista-toolkit`, puts the toolkit on your `PATH`, and
-adds the extensions to VS Code if you have it. Open a new Terminal window and
-check it:
-
-```sh
-m --version
-```
-
-<details>
-<summary>Install by hand</summary>
-
-Set `V` to the newest version on the
-[Releases page](https://github.com/vista-forge/toolkit-releases/releases):
-
-```
-V=0.1.27
-U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
-mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
-curl -fLO $U/vista-forge-toolkit_${V}_linux_amd64.tar.gz
-curl -fLO $U/SHA256SUMS
-sha256sum -c --ignore-missing SHA256SUMS
-tar xzf vista-forge-toolkit_${V}_linux_amd64.tar.gz
-mv vista-forge-toolkit-$V-linux-amd64 $V && ln -sfn $V current
-rm vista-forge-toolkit_${V}_linux_amd64.tar.gz SHA256SUMS
-echo 'export PATH="$HOME/vista-toolkit/current:$PATH"' >> ~/.bashrc
-```
-
-</details>
-
-<details>
-<summary>Options</summary>
-
-- `--version V`: install release `V` instead of the newest.
-- `--dir DIR`: install under `DIR`.
-- `--from DIR`: install from files you already downloaded, the archive and
-  `SHA256SUMS`.
-- `--no-modify-path`: leave your `PATH` alone and print what to add.
-- `--no-vscode`: leave VS Code alone.
-
-They go after `sh -s --`:
-
-```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh -s -- --no-vscode
-```
-
-</details>
 
 </details>
 
@@ -251,7 +251,7 @@ again with its MSL and VSL. The older release is removed, with anything you
 saved in its folder: keep your own work somewhere else.
 
 If you have not installed VistA, run
-the install script (Install the toolkit only, under
+the toolkit install (step 2 of
 [Installation](#installation)) again instead.
 
 #### Update VistA instances

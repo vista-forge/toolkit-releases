@@ -46,106 +46,10 @@ Desktop's **Settings → General**.
 </details>
 
 <details>
-<summary><b>2. Install VistA</b></summary>
+<summary><b>2. Install the toolkit</b></summary>
 
-The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
-VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
-if it is not there, and updates it if a newer release is out.
-
-With Docker Desktop running, open iTerm and run this, as your own user:
-
-```
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
-```
-
-It downloads about 1.7 GB. Keep the Mac on power with its lid open until it
-finishes. Then open a new iTerm window, so that the toolkit is on your `PATH`,
-and check your VistA:
-
-```bash
-v profile check --all
-```
-
-`myvista` should be ready. Run a line of M on it, and read three entries of
-its OPTION file:
-
-```bash
-m engine exec --instance myvista 'write "hello",!'
-v db rows 19 --max 3 --instance myvista
-```
-
-#### Setup script steps
-
-The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), checks your
-Mac first, VS Code included, and changes nothing if something is missing.
-Then it:
-
-1. installs the toolkit into `~/vista-toolkit`, puts it on your `PATH`, and
-   adds its extensions to VS Code;
-2. builds `vehu-dev:arm`, vehu's VistA on YottaDB for Apple Silicon;
-3. installs MSL and VSL on it, and saves it as the image `vehu-dev:ready`;
-4. starts your copy, `myvista`, and adds the `vista-fresh` command to
-   `~/.zshrc`.
-
-<details>
-<summary>Options</summary>
-
-They go after `| bash -s --`:
-
-- `--version V`: install toolkit release `V` instead of the newest.
-- `--name NAME`: call your VistA `NAME` instead of `myvista`.
-- `--port N`: publish its RPC Broker on port `N` instead of `9430`.
-- `--help`: print the options and stop.
-
-</details>
-
-</details>
-
-<details>
-<summary><b>3. Set up VS Code</b></summary>
-
-VS Code is where you work on your code. The toolkit's three extensions add:
-
-- **M Language Tools**: lint findings as you type, and your tests run from
-  the Testing view;
-- **VistA Compass**: what each routine in your VistA calls, and what calls it;
-- **VistA Atlas**: the VA's VistA manuals, to search and read.
-
-Installing the toolkit added the extensions. If you installed VS Code later,
-run the install script (Install the toolkit only, under
-[Installation](#installation)) again. If VS Code was open,
-run **Developer: Reload Window** from its command palette.
-
-1. Open the folder you work in. If VS Code says **Restricted Mode**, which
-   keeps these extensions off, choose **Manage**, then **Trust**.
-2. From the command palette (Cmd+Shift+P), run **VistA Compass: Choose the
-   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
-   reads that VistA's routines, which takes a few minutes.
-3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
-   manuals' index, about 112 MB.
-
-M Language Tools uses `myvista` unless you choose another VistA. For a
-remote one, run **M: Choose Instance** and pick it, once in each folder.
-
-</details>
-
-<details>
-<summary><b>4. First application tutorial</b></summary>
-
-Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
-ship it as a KIDS build and back it out, then write a module of your own,
-test-first.
-
-The page works on `myvista`. On a remote VistA, type its `<name>` in place of
-`myvista`.
-
-</details>
-
-<details>
-<summary><b>Install the toolkit only, without VistA</b></summary>
-
-If you will install VistA, go straight to
-step 2, Install VistA: its script installs the toolkit too.
+The next step's setup script also checks the toolkit, and installs or updates
+it if needed, so you can skip this step if you go straight on to install VistA.
 
 Open iTerm and run:
 
@@ -203,6 +107,102 @@ curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/i
 ```
 
 </details>
+
+</details>
+
+<details>
+<summary><b>3. Install VistA</b></summary>
+
+The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
+VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
+if it is not there, and updates it if a newer release is out.
+
+With Docker Desktop running, open iTerm and run this, as your own user:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/setup-mac-vista-dev.sh | bash
+```
+
+It downloads about 1.7 GB. Keep the Mac on power with its lid open until it
+finishes. Then open a new iTerm window, so that the toolkit is on your `PATH`,
+and check your VistA:
+
+```bash
+v profile check --all
+```
+
+`myvista` should be ready. Run a line of M on it, and read three entries of
+its OPTION file:
+
+```bash
+m engine exec --instance myvista 'write "hello",!'
+v db rows 19 --max 3 --instance myvista
+```
+
+#### Setup script steps
+
+The script, [`setup-mac-vista-dev.sh`](setup-mac-vista-dev.sh), checks your
+Mac first, VS Code included, and changes nothing if something is missing.
+Then it:
+
+1. installs the toolkit into `~/vista-toolkit`, puts it on your `PATH`, and
+   adds its extensions to VS Code;
+2. builds `vehu-dev:arm`, vehu's VistA on YottaDB for Apple Silicon;
+3. installs MSL and VSL on it, and saves it as the image `vehu-dev:ready`;
+4. starts your copy, `myvista`, and adds the `vista-fresh` command to
+   `~/.zshrc`.
+
+<details>
+<summary>Options</summary>
+
+They go after `| bash -s --`:
+
+- `--version V`: install toolkit release `V` instead of the newest.
+- `--name NAME`: call your VistA `NAME` instead of `myvista`.
+- `--port N`: publish its RPC Broker on port `N` instead of `9430`.
+- `--help`: print the options and stop.
+
+</details>
+
+</details>
+
+<details>
+<summary><b>4. Set up VS Code</b></summary>
+
+VS Code is where you work on your code. The toolkit's three extensions add:
+
+- **M Language Tools**: lint findings as you type, and your tests run from
+  the Testing view;
+- **VistA Compass**: what each routine in your VistA calls, and what calls it;
+- **VistA Atlas**: the VA's VistA manuals, to search and read.
+
+Installing the toolkit added the extensions. If you installed VS Code later,
+run the toolkit install (step 2 of
+[Installation](#installation)) again. If VS Code was open,
+run **Developer: Reload Window** from its command palette.
+
+1. Open the folder you work in. If VS Code says **Restricted Mode**, which
+   keeps these extensions off, choose **Manage**, then **Trust**.
+2. From the command palette (Cmd+Shift+P), run **VistA Compass: Choose the
+   VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
+   reads that VistA's routines, which takes a few minutes.
+3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
+   manuals' index, about 112 MB.
+
+M Language Tools uses `myvista` unless you choose another VistA. For a
+remote one, run **M: Choose Instance** and pick it, once in each folder.
+
+</details>
+
+<details>
+<summary><b>5. First application tutorial</b></summary>
+
+Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
+ship it as a KIDS build and back it out, then write a module of your own,
+test-first.
+
+The page works on `myvista`. On a remote VistA, type its `<name>` in place of
+`myvista`.
 
 </details>
 
@@ -275,7 +275,7 @@ again with its MSL and VSL. The older release is removed, with anything you
 saved in its folder: keep your own work somewhere else.
 
 If you have not installed VistA, run
-the install script (Install the toolkit only, under
+the toolkit install (step 2 of
 [Installation](#installation)) again instead.
 
 #### Update VistA instances

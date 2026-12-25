@@ -102,7 +102,7 @@ you are still in your Windows folder. Go to your home folder in Ubuntu:
 cd ~
 ```
 
-The prompt ends in `~$`. Once you have installed VistA (step 3 of [Installation](#installation)),
+The prompt ends in `~$`. Once you have installed VistA (step 4 of [Installation](#installation)),
 `wsl` opens there by itself and you can skip `cd ~`. To go back to PowerShell:
 
 ```bash
@@ -113,7 +113,7 @@ To tell which one you are in, look at the start of the prompt.
 `PS C:\Users\<you>>` is PowerShell. `<you>@<computer>:...$`, such as
 `<you>@<computer>:~$`, is Ubuntu, wherever you are in it. WSL shows your
 Windows computer's name there at first; after the
-VistA setup (step 3) the prompt reads
+VistA setup (step 4) the prompt reads
 `<you>@ubuntu:~$`, and coming in from PowerShell prints:
 
 ```
@@ -154,7 +154,52 @@ The VistA setup script stops, changing nothing, if VS Code is missing.
 </details>
 
 <details>
-<summary><b>3. Install VistA</b></summary>
+<summary><b>3. Install the toolkit</b></summary>
+
+Install it in Ubuntu. For a remote VistA without WSL, install it in
+PowerShell instead: see [Remote VistA on IRIS](#remote-vista-on-iris-optional),
+at the end.
+
+The next step's setup script also checks the toolkit, and installs or updates
+it if needed, so you can skip this step if you go straight on to install VistA.
+
+Open Terminal, which starts in PowerShell, and go into Ubuntu:
+
+```powershell
+wsl
+```
+
+```bash
+cd ~
+```
+
+Then install the toolkit there:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
+```
+
+It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
+check it, open a new Terminal window and go into Ubuntu again:
+
+```powershell
+wsl
+```
+
+```bash
+cd ~
+```
+
+Then:
+
+```sh
+m --version
+```
+
+</details>
+
+<details>
+<summary><b>4. Install VistA</b></summary>
 
 The setup script downloads the public `worldvista/vehu` VistA, installs MSL and
 VSL on it, and starts it in Docker as `myvista`. It also installs the toolkit
@@ -231,7 +276,7 @@ They go after `| bash -s --`:
 </details>
 
 <details>
-<summary><b>4. Set up VS Code</b></summary>
+<summary><b>5. Set up VS Code</b></summary>
 
 VS Code is where you work on your code. The toolkit's three extensions add:
 
@@ -242,7 +287,7 @@ VS Code is where you work on your code. The toolkit's three extensions add:
 
 #### Open a WSL folder in VS Code
 
-The VistA setup script (step 3) added the extensions to VS Code's
+The VistA setup script (step 4) added the extensions to VS Code's
 WSL side, in Ubuntu, where your code is. Running it again after a toolkit
 update brings them up to date.
 
@@ -322,7 +367,7 @@ Ubuntu runs Windows programs by name, with `.exe` on the end:
 </details>
 
 <details>
-<summary><b>5. First application tutorial</b></summary>
+<summary><b>6. First application tutorial</b></summary>
 
 Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
 ship it as a KIDS build and back it out, then write a module of your own,
@@ -340,51 +385,6 @@ where the page has `\`. Copy the example with these lines:
 $T = Split-Path (Get-Command m.exe).Path
 Copy-Item -Recurse "$T\toolkit\examples\user-card" $HOME
 Set-Location $HOME\user-card
-```
-
-</details>
-
-<details>
-<summary><b>Install the toolkit only, without VistA</b></summary>
-
-Install it in Ubuntu. For a remote VistA without WSL, install it in
-PowerShell instead: see [Remote VistA on IRIS](#remote-vista-on-iris-optional),
-at the end.
-
-The VistA setup script (step 3) does this for you. To
-install the toolkit alone, follow these steps.
-
-Open Terminal, which starts in PowerShell, and go into Ubuntu:
-
-```powershell
-wsl
-```
-
-```bash
-cd ~
-```
-
-Then install the toolkit there:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/vista-forge/toolkit-releases/main/install-linux.sh | sh
-```
-
-It installs into `~/vista-toolkit` and puts the toolkit on your `PATH`. To
-check it, open a new Terminal window and go into Ubuntu again:
-
-```powershell
-wsl
-```
-
-```bash
-cd ~
-```
-
-Then:
-
-```sh
-m --version
 ```
 
 </details>
