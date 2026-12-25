@@ -4,12 +4,6 @@ A Mac with Apple Silicon, a VistA of your own in Docker, the toolkit and VS Code
 
 Other systems: [Windows](WINDOWS-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 
-## Contents
-
-- [Installation](#installation)
-- [Manage VistA instances](#manage-vista-instances)
-- [Remote VistA on IRIS (optional)](#remote-vista-on-iris-optional)
-
 ## Installation
 
 Do these once, in order.
