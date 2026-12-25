@@ -11,6 +11,9 @@ Do these once, in order.
 <details>
 <summary><b>1. Prerequisites</b></summary>
 
+Each command box says where it runs: `powershell` for the Windows host, `bash`
+for Ubuntu. Step 2 explains the two.
+
 - **Windows 11,** kept up to date, on a 64-bit Intel or AMD processor with
   virtualization turned on. It is on for most laptops; if it is not, the WSL
   install says so.
