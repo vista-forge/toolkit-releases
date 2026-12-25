@@ -631,7 +631,7 @@ Set `$V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```powershell
-$V = '0.1.27'
+$V = '0.1.28'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-toolkit"

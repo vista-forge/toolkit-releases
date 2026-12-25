@@ -62,7 +62,7 @@ Set `V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```
-V=0.1.27
+V=0.1.28
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
