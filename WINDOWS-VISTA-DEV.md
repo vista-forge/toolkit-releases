@@ -367,7 +367,7 @@ Ubuntu runs Windows programs by name, with `.exe` on the end:
 </details>
 
 <details>
-<summary><b>6. First application tutorial</b></summary>
+<summary><b>6. Tutorial</b></summary>
 
 Follow **[First application tutorial](FIRST-APP.md)**: run an example application's tests,
 ship it as a KIDS build and back it out, then write a module of your own,
@@ -394,7 +394,7 @@ Set-Location $HOME\user-card
 Day-to-day work after installation.
 
 <details>
-<summary><b>Reset, add and remove instances</b></summary>
+<summary><b>Instances</b></summary>
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
@@ -415,7 +415,7 @@ you stopped them.
 </details>
 
 <details>
-<summary><b>Terminal file manager and editor (ranger, micro)</b></summary>
+<summary><b>File manager and editor</b></summary>
 
 The setup script installs these for getting around in Ubuntu's terminal:
 
@@ -438,7 +438,7 @@ For real work on your code, `code .` opens VS Code, with lint and tests.
 </details>
 
 <details>
-<summary><b>The RPC Broker</b></summary>
+<summary><b>RPC Broker</b></summary>
 
 `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, from
 Windows as well as Ubuntu, on this machine alone. CPRS is not part of this
@@ -456,7 +456,7 @@ v db get 8989.3 1 --fields 240 --instance myvista
 </details>
 
 <details>
-<summary><b>WSL disk and memory limits</b></summary>
+<summary><b>Disk and memory</b></summary>
 
 WSL keeps Ubuntu in one disk file, which grows as you work and does not
 shrink by itself when you throw copies away. To let it shrink, open
@@ -631,7 +631,7 @@ extensions are uninstalled in VS Code's Extensions view.
 A VistA your organization runs on InterSystems IRIS, reached over its web interface.
 
 <details>
-<summary><b>1. Install the toolkit in PowerShell</b></summary>
+<summary><b>1. Install the toolkit</b></summary>
 
 Open Terminal and run:
 
@@ -698,7 +698,7 @@ They go after the script block:
 </details>
 
 <details>
-<summary><b>2. Connect to the remote VistA</b></summary>
+<summary><b>2. Connect</b></summary>
 
 If your organization provides an IRIS VistA you may develop on, the same
 commands reach it through the IRIS web interface. Use a VistA you may change,
@@ -755,7 +755,7 @@ v pkg install m-stdlib --instance <name> --commit
 </details>
 
 <details>
-<summary><b>3. VS Code extensions for a remote VistA</b></summary>
+<summary><b>3. VS Code extensions</b></summary>
 
 Installing the toolkit in PowerShell added the extensions. If you installed VS
 Code later, run [the install script](#remote-vista-on-iris-optional) again.
