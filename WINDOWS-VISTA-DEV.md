@@ -19,45 +19,7 @@ Other systems: [Mac](MAC-VISTA-DEV.md), [Linux](LINUX-VISTA-DEV.md).
 Do these once, in order.
 
 <details>
-<summary><b>1. Shell environments: Windows host (PowerShell) and WSL guest (bash)</b></summary>
-
-Terminal can be in one of two places. The **Windows host** runs PowerShell.
-The **Ubuntu guest** runs inside Windows, under WSL, and its shell is bash.
-Each command on this page runs in one of them, and its box says which:
-`powershell` for the Windows host, `bash` or `sh` for the Ubuntu guest.
-
-**With VistA, work in the Ubuntu guest.** VistA, Docker, the toolkit (`m` and
-`v`), and your code are all in Ubuntu. Open Terminal, type `wsl` (and `cd ~`
-until VistA is installed), and stay there:
-
-- `m` and `v` on the command line;
-- your project folders, under your Ubuntu home folder;
-- `code .`, which opens VS Code on Windows, working inside Ubuntu. Editing,
-  lint, tests and Compass all run in Ubuntu from there.
-
-Your routines are in two places, both in Ubuntu: your source files in your
-project folder, and the routines in VistA's database, in the `myvista`
-container. None of it is in your Windows folders.
-
-**Use the Windows host only to manage WSL itself:** installing it, `wsl --shutdown`,
-`wsl --manage`, `.wslconfig`, and uninstalling Ubuntu. Also installing VS Code
-and its WSL extension, once.
-
-**The toolkit on the Windows host is for a remote VistA without WSL.** If you will
-only reach a VistA your organization runs, you can skip Ubuntu and install the
-toolkit in PowerShell instead. The toolkit in Ubuntu reaches a remote VistA
-too, with the same commands, so with VistA installed you do not need it in
-PowerShell.
-
-| You are in | Prompt | Use it for |
-|---|---|---|
-| Windows host (PowerShell) | `PS C:\Users\<you>>` | Managing WSL; a remote VistA without WSL |
-| Ubuntu guest (bash) | `<you>@ubuntu:~$` | Everything else: `m`, `v`, Docker, `code .` |
-
-</details>
-
-<details>
-<summary><b>2. Prerequisites</b></summary>
+<summary><b>1. Prerequisites</b></summary>
 
 - **Windows 11,** kept up to date, on a 64-bit Intel or AMD processor with
   virtualization turned on. It is on for most laptops; if it is not, the WSL
@@ -150,6 +112,44 @@ code --install-extension ms-vscode-remote.remote-wsl
 ```
 
 The VistA setup script stops, changing nothing, if VS Code is missing.
+
+</details>
+
+<details>
+<summary><b>2. Shell environments: Windows host (PowerShell) and WSL guest (bash)</b></summary>
+
+Terminal can be in one of two places. The **Windows host** runs PowerShell.
+The **Ubuntu guest** runs inside Windows, under WSL, and its shell is bash.
+Each command on this page runs in one of them, and its box says which:
+`powershell` for the Windows host, `bash` or `sh` for the Ubuntu guest.
+
+**With VistA, work in the Ubuntu guest.** VistA, Docker, the toolkit (`m` and
+`v`), and your code are all in Ubuntu. Open Terminal, type `wsl` (and `cd ~`
+until VistA is installed), and stay there:
+
+- `m` and `v` on the command line;
+- your project folders, under your Ubuntu home folder;
+- `code .`, which opens VS Code on Windows, working inside Ubuntu. Editing,
+  lint, tests and Compass all run in Ubuntu from there.
+
+Your routines are in two places, both in Ubuntu: your source files in your
+project folder, and the routines in VistA's database, in the `myvista`
+container. None of it is in your Windows folders.
+
+**Use the Windows host only to manage WSL itself:** installing it, `wsl --shutdown`,
+`wsl --manage`, `.wslconfig`, and uninstalling Ubuntu. Also installing VS Code
+and its WSL extension, once.
+
+**The toolkit on the Windows host is for a remote VistA without WSL.** If you will
+only reach a VistA your organization runs, you can skip Ubuntu and install the
+toolkit in PowerShell instead. The toolkit in Ubuntu reaches a remote VistA
+too, with the same commands, so with VistA installed you do not need it in
+PowerShell.
+
+| You are in | Prompt | Use it for |
+|---|---|---|
+| Windows host (PowerShell) | `PS C:\Users\<you>>` | Managing WSL; a remote VistA without WSL |
+| Ubuntu guest (bash) | `<you>@ubuntu:~$` | Everything else: `m`, `v`, Docker, `code .` |
 
 </details>
 
