@@ -200,7 +200,7 @@ The page works on `myvista`. On a remote VistA, type its `<name>` in place of
 Day-to-day work after installation.
 
 <details>
-<summary><b>Reset, add and remove instances</b></summary>
+<summary><b>Instances</b></summary>
 
 `myvista` is yours to break. Clean copies come from `vehu-dev:ready`, which
 nothing you do changes.
@@ -221,7 +221,7 @@ you stopped them.
 </details>
 
 <details>
-<summary><b>The RPC Broker</b></summary>
+<summary><b>RPC Broker</b></summary>
 
 `myvista` answers the RPC Broker at `127.0.0.1`, port `9430`, on this
 machine alone. CPRS is not part of this setup.
@@ -334,7 +334,7 @@ If the script installed Docker,
 A VistA your organization runs on InterSystems IRIS, reached over its web interface.
 
 <details>
-<summary><b>Connect to the remote VistA</b></summary>
+<summary><b>Connect</b></summary>
 
 If your organization provides an IRIS VistA you may develop on, the same
 commands reach it through the IRIS web interface. Use a VistA you may change,
