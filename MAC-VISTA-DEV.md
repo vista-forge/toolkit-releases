@@ -62,7 +62,7 @@ Set `V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```
-V=0.1.28
+V=0.1.29
 U=https://github.com/vista-forge/toolkit-releases/releases/download/v$V
 mkdir -p ~/vista-toolkit && cd ~/vista-toolkit
 curl -fLO $U/vista-forge-toolkit_${V}_darwin_arm64.tar.gz
@@ -177,7 +177,8 @@ run **Developer: Reload Window** from its command palette.
    VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
    reads that VistA's routines, which takes a few minutes.
 3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
-   manuals' index, about 112 MB.
+   manuals' index, about 112 MB. A manual's figures are downloaded as you
+   read it.
 
 M Language Tools uses `myvista` unless you choose another VistA. For a
 remote one, run **M: Choose Instance** and pick it, once in each folder.
