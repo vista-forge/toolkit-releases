@@ -310,7 +310,7 @@ code .
    VistA…** and pick `myvista`, or your remote VistA. The first time, Compass
    reads that VistA's routines, which takes a few minutes.
 3. Run **VistA Atlas: Open Navigator**. The first time, it downloads the
-   manuals' index, about 112 MB. A manual's figures are downloaded as you
+   manuals' index, about 116 MB. A manual's figures are downloaded as you
    read it.
 
 M Language Tools uses `myvista` unless you choose another VistA. For a
@@ -632,7 +632,7 @@ Set `$V` to the newest version on the
 [Releases page](https://github.com/vista-forge/toolkit-releases/releases):
 
 ```powershell
-$V = '0.1.29'
+$V = '0.1.30'
 $U = "https://github.com/vista-forge/toolkit-releases/releases/download/v$V"
 $Z = "vista-forge-toolkit_${V}_windows_amd64.zip"
 $D = "$env:LOCALAPPDATA\vista-toolkit"
